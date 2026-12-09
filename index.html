@@ -1608,8 +1608,8 @@ function barterBody(){
  +'<option value="ab"'+(M.dir==='ab'?' selected':'')+'>A доплачивает B</option>'
  +'<option value="ba"'+(M.dir==='ba'?' selected':'')+'>B доплачивает A</option></select></div>'
  +'<div class="field"><label class="lbl">Сумма доплаты, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+M.supp+'" data-input="bar-supp"'+(M.dir==='none'?' disabled':'')+'></div></div>'
- +'<div class="field"><label class="lbl">Комиссия Банка, % от суммы сделки</label><input class="inp num" type="number" min="0" max="20" inputmode="numeric" value="'+M.fee+'" data-input="bar-fee"></div>'
- +'<div class="preview"+'<div class="preview" id="barPrev">'+barPrevHTML(c)+'</div>'+aiBarterNote(c);
+ +'<div class="field"><label class="lbl">Комиссия Банка, % от суммы сделки</label><input class="inp num" type="number" min="0" max="20" inputmode="numeric" value="'+M.fee+'" data-input="bar-fee"></
+ +'<div class="preview" id="barPrev">'+barPrevHTML(c)+'</div>';
 }
 function pricesBody(){
  var h='<div class="note note-info" style="margin-top:0">'+icon('tag',15)+'<span>Значения соответствуют карточкам настольного «Менеджера»: пустой участок, 1–3 филиала и предприятия. Стоимость филиала и предприятия задаётся отдельно для каждого участка. Изменения сохраняются в localStorage и переживают перезагрузку страницы.</span></div>'
