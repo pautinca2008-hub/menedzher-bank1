@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#F4F6F9">
+<meta name="description" content="Менеджер — цифровой игровой банк: круги партии, касса и денежная масса, вклады и кредиты, аренда по карточкам предприятий, штрафы, прогноз. Офлайн.">
+<title>Менеджер — Цифровой банк</title>
+<style>
+:root{
+  color-scheme:only light;
+  --bg:#F4F6F9; --card:#FFFFFF; --line:#E2E8F0; --line2:#CBD5E1;
+  --text:#1E293B; --muted:#64748B; --faint:#94A3B8;
+  --blue:#2563EB; --blue-d:#1D4ED8; --blue-soft:#EFF6FF; --blue-line:#BFDBFE;
+  --green:#10B981; --green-d:#059669; --green-soft:#ECFDF5; --green-line:#A7F3D0;
+  --red:#EF4444; --red-d:#DC2626; --red-soft:#FEF2F2; --red-line:#FECACA;
+  --amber:#F59E0B; --amber-d:#B45309; --amber-soft:#FFFBEB; --amber-line:#FDE68A;
+  --violet:#8B5CF6; --violet-d:#6D28D9; --violet-soft:#F5F3FF; --violet-line:#DDD6FE;
+  --cyan:#06B6D4; --cyan-d:#0E7490; --cyan-soft:#ECFEFF; --cyan-line:#A5F3FC;
+  --olive:#7C7A2E; --peach:#D98A2B; --magenta:#D4569B; --salmon:#E24B4B;
+  --mint:#4E8A55; --powder:#3E7E96; --tan:#A97142; --lavender:#7E52A8;
+  --top-h:112px; --nav-h:66px; --r:14px;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{color-scheme:only light;background:#F4F6F9}
+html,body{overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;min-height:100vh;touch-action:manipulation}
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(520px 300px at 4% -6%,rgba(37,99,235,.09),transparent 64%),
+   radial-gradient(440px 260px at 98% 0%,rgba(217,138,43,.10),transparent 64%),
+   radial-gradient(520px 340px at 100% 42%,rgba(212,86,155,.06),transparent 66%),
+   radial-gradient(560px 380px at 0% 78%,rgba(78,138,85,.07),transparent 66%),
+   var(--bg)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#EEF2F7;border-radius:10px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#93C5FD,#60A5FA);border-radius:10px;border:2px solid #EEF2F7}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--blue),var(--cyan))}
+*{scrollbar-width:thin;scrollbar-color:#60A5FA #EEF2F7}
+#topbar{position:fixed;top:0;left:0;right:0;margin:0 auto;max-width:520px;z-index:40;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:8px 10px}
+#topbar::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--olive),var(--peach) 18%,var(--magenta) 34%,var(--salmon) 48%,var(--mint) 62%,var(--powder) 76%,var(--tan) 88%,var(--lavender))}
+.tb-row{display:flex;align-items:center;gap:7px;min-height:44px}
+.tb-row2{margin-top:6px;gap:6px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-badge{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 3px 8px rgba(37,99,235,.3)}
+.brand-t{font-size:14px;font-weight:800;letter-spacing:.08em;line-height:1.2}
+.brand-s{font-size:10px;color:var(--muted);white-space:nowrap}
+.tb-spacer{flex:1}
+#screen{max-width:520px;margin:0 auto;padding:calc(var(--top-h) + 12px) 14px calc(var(--nav-h) + var(--safe-b) + 26px);min-height:100vh}
+#tabbar{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:520px;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:5px 5px calc(5px + var(--safe-b))}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;border-radius:12px;color:var(--faint);transition:color .15s,background .15s}
+.tab svg{transition:transform .18s}
+.tab .t1{font-size:10.5px;font-weight:800;line-height:1.15}
+.tab .t2{font-size:9px;font-weight:600;line-height:1.15;opacity:.8}
+.tab.on{color:var(--blue);background:var(--blue-soft)}
+.tab.on svg{transform:translateY(-1px)}
+.tab:active svg{transform:scale(.9)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 15px;border-radius:12px;
+  font-size:14px;font-weight:700;border:1px solid transparent;transition:transform .12s,background .15s,box-shadow .15s;user-select:none}
+.btn:active{transform:scale(.965)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn svg{flex:none}
+.b-primary{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+.b-primary:active{background:var(--blue-d)}
+.b-success{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(16,185,129,.28)}
+.b-danger{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(239,68,68,.25)}
+.b-ghost{background:#fff;border-color:var(--line2);color:var(--text)}
+.b-soft-blue{background:var(--blue-soft);color:var(--blue-d);border-color:var(--blue-line)}
+.b-soft-green{background:var(--green-soft);color:var(--green-d);border-color:var(--green-line)}
+.b-soft-red{background:var(--red-soft);color:var(--red-d);border-color:var(--red-line)}
+.b-soft-amber{background:var(--amber-soft);color:var(--amber-d);border-color:var(--amber-line)}
+.b-soft-violet{background:var(--violet-soft);color:var(--violet-d);border-color:var(--violet-line)}
+.b-block{width:100%}
+.ibtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;
+  background:#fff;border:1px solid var(--line);color:var(--muted);transition:transform .12s,background .15s,color .15s}
+.ibtn:active{transform:scale(.92)}
+.ibtn.on{color:var(--blue);background:var(--blue-soft);border-color:var(--blue-line)}
+.ibtn.amber{color:var(--amber-d);background:var(--amber-soft);border-color:var(--amber-line)}
+.ibtn:disabled{opacity:.35;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;background:#fff;
+  border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:700;transition:all .15s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-d)}
+.chip .cdot{width:9px;height:9px;border-radius:3px;flex:none}
+.seg{display:flex;background:#EEF2F7;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.inp,select.inp{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;
+  font-size:16px;color:var(--text);font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.inp:disabled{background:#F8FAFC;color:var(--faint)}
+select.inp{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 5px 2px}
+.field{margin-bottom:12px;min-width:0}
+.frow{display:flex;gap:10px}.frow>.field{flex:1}
+.hint{font-size:12px;color:var(--muted)}
+.divider{height:1px;background:var(--line);margin:12px 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--blue-line),#E2E8F0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 2px 6px rgba(37,99,235,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:6px;background:#DBEAFE}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+input[type=range].amber::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--amber-line),#E2E8F0)}
+input[type=range].amber::-webkit-slider-thumb{border-color:var(--amber)}
+input[type=range].violet::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--violet-line),#E2E8F0)}
+input[type=range].violet::-webkit-slider-thumb{border-color:var(--violet)}
+input[type=range].cyan::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--cyan-line),#E2E8F0)}
+input[type=range].cyan::-webkit-slider-thumb{border-color:var(--cyan)}
+.twrap{display:flex;align-items:center;gap:4px;min-width:0}
+.tchip{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:800;transition:all .15s;min-width:0}
+.tchip svg{color:var(--muted);flex:none}
+.tchip.running{border-color:var(--green-line);background:var(--green-soft)}
+.tchip.running svg{color:var(--green-d)}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--line2);flex:none}
+.tchip.running .tdot{background:var(--green);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.cbchip{display:flex;align-items:center;height:44px;border-radius:12px;background:var(--amber-soft);border:1px solid var(--amber-line);overflow:hidden;flex:none}
+.cbchip button{width:32px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--amber-d)}
+.cbchip button:active{background:var(--amber-line)}
+.cb-val{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:0 2px;min-width:42px}
+.cb-val small{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--amber-d)}
+.cb-val b{font-size:14px;color:var(--amber-d)}
+.ubtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:800;transition:all .15s;flex:none}
+.ubtn:active{transform:scale(.95)}
+.ubtn.empty{opacity:.5}
+.u-badge{min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--blue);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.ubtn.empty .u-badge{background:var(--line2)}
+.u-l{display:none}
+@media(min-width:440px){.u-l{display:inline}}
+@media(max-width:399px){#m2Ticker{display:none}}
+@media(max-width:359px){.brand-s{display:none}.cbchip button{width:27px}.cb-val{min-width:34px}.cb-val small{display:none}
+ .tchip{padding:0 7px;font-size:12px}.ibtn{width:40px}.tb-row2{gap:4px}.ubtn{padding:0 7px}.tab .t1{font-size:9.5px}.tab .t2{font-size:8.5px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.sec-h{display:flex;align-items:center;gap:8px;margin:16px 2px 10px}
+.sec-h svg{color:var(--blue);flex:none}
+.sec-h h2{font-size:15px;font-weight:800}
+.sec-h .hint{margin-left:auto;text-align:right}
+.anim{animation:rise .38s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px}
+.kv .k{color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0}
+.kv .v{font-weight:700;white-space:nowrap}
+.v-green{color:var(--green-d)}.v-red{color:var(--red-d)}.v-amber{color:var(--amber-d)}
+.v-blue{color:var(--blue-d)}.v-violet{color:var(--violet-d)}.v-cyan{color:var(--cyan-d)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.bg-green{background:var(--green-soft);color:var(--green-d);border:1px solid var(--green-line)}
+.bg-red{background:var(--red-soft);color:var(--red-d);border:1px solid var(--red-line)}
+.bg-amber{background:var(--amber-soft);color:var(--amber-d);border:1px solid var(--amber-line)}
+.bg-blue{background:var(--blue-soft);color:var(--blue-d);border:1px solid var(--blue-line)}
+.bg-violet{background:var(--violet-soft);color:var(--violet-d);border:1px solid var(--violet-line)}
+.bg-slate{background:#F1F5F9;color:var(--muted);border:1px solid var(--line)}
+.mono-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:10.5px;font-weight:800;
+  background:linear-gradient(90deg,#FFFBEB,#FEF3C7);color:var(--amber-d);border:1px solid var(--amber-line);white-space:nowrap}
+.pchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-width:0}
+.pchip i{width:10px;height:10px;border-radius:4px;flex:none}
+.pchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{border:1.5px dashed var(--line2);border-radius:12px;padding:18px 14px;text-align:center;color:var(--faint);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.empty svg{color:var(--line2)}
+.note{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:10px}
+.note svg{flex:none;margin-top:1px}
+.note-info{background:var(--blue-soft);color:var(--blue-d);border:1px solid var(--blue-line)}
+.note-warn{background:var(--amber-soft);color:var(--amber-d);border:1px solid var(--amber-line)}
+.note-red{background:var(--red-soft);color:var(--red-d);border:1px solid var(--red-line)}
+.note-green{background:var(--green-soft);color:var(--green-d);border:1px solid var(--green-line)}
+.ai-note{border-left:3px solid var(--violet);background:linear-gradient(100deg,var(--violet-soft),#fff 65%)}
+.hero{background:linear-gradient(135deg,#fff 40%,var(--blue-soft) 76%,var(--green-soft));position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-34px;top:-34px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.12),transparent 70%);pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:11px}
+.hero-ic{width:46px;height:46px;flex:none;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.hero-l{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.hero-v{font-size:29px;font-weight:800;line-height:1.1}
+.hero-v .cur{font-size:16px;color:var(--muted);font-weight:600}
+.hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.round-card{background:linear-gradient(135deg,#fff 50%,var(--green-soft));border-color:var(--green-line)}
+.round-row{display:flex;align-items:center;gap:12px}
+.round-btn{width:64px;height:64px;flex:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:800;letter-spacing:.04em;border:1.5px solid var(--line);background:#fff;color:var(--muted);transition:transform .12s,background .15s}
+.round-btn:active{transform:scale(.94)}
+.round-btn.plus{background:var(--green-soft);border-color:var(--green-line);color:var(--green-d)}
+.round-btn.minus{background:var(--red-soft);border-color:var(--red-line);color:var(--red-d)}
+.round-mid{flex:1;text-align:center;min-width:0}
+.round-n{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.round-l{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.round-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.round-flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.money-row{display:flex;gap:8px;align-items:flex-end}
+.money-row .field{flex:1;margin-bottom:0}
+.money-row .btn{flex:none;min-width:104px}
+.money-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.money-chips .chip{min-height:40px;font-size:12px;padding:0 11px}
+.money-block{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#F8FAFC;margin-bottom:10px}
+.money-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.money-head b{font-size:13px;flex:1}
+.money-head .cur-val{font-size:13px;font-weight:800}
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.param{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:10px}
+.param-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.param-val{font-size:16px;font-weight:800}
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:480px){.pgrid{grid-template-columns:1fr 1fr}}
+.pcard{border-left:4px solid var(--pc);padding:12px}
+.pc-head{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.pc-color{width:38px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.pc-color i{width:16px;height:16px;border-radius:5px;background:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 20%,transparent)}
+.pc-name{flex:1;min-width:0;height:44px;border:1.5px solid transparent;border-radius:10px;background:#F8FAFC;padding:0 10px;font-size:15px;font-weight:800;color:var(--text);font-family:inherit}
+.pc-name:focus{outline:none;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.pc-money{display:flex;align-items:flex-end;gap:9px;margin-bottom:9px;cursor:pointer}
+.pc-cash{font-size:23px;font-weight:800;line-height:1.1}
+.pc-cash .cur{font-size:14px;color:var(--muted);font-weight:600}
+.pc-cash.neg{color:var(--red-d)}
+.pc-sub{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:var(--muted);padding-bottom:3px}
+.pc-sub b{font-weight:800}
+.lap-row{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.lap-btn{flex:none;width:74px;height:44px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.lap-btn.plus{background:var(--green-soft);border-color:var(--green-line);color:var(--green-d)}
+.lap-btn.minus{background:var(--red-soft);border-color:var(--red-line);color:var(--red-d)}
+.lap-btn:active{transform:scale(.95)}
+.lap-val{flex:1;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);background:#F8FAFC;border-radius:11px;height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
+.lap-val b{font-size:17px;color:var(--text)}
+.pc-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pc-actions .btn{padding:0 6px;min-height:46px;font-size:12.5px}
+.oplist{display:flex;flex-direction:column}
+.op{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:13px}
+.op:last-child{border-bottom:none}
+.op-ic{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.op-txt{flex:1;min-width:0}
+.op-txt.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-time{font-size:11px;color:var(--faint);flex:none}
+.oi-green{background:var(--green-soft);color:var(--green-d)}
+.oi-red{background:var(--red-soft);color:var(--red-d)}
+.oi-blue{background:var(--blue-soft);color:var(--blue-d)}
+.oi-amber{background:var(--amber-soft);color:var(--amber-d)}
+.oi-violet{background:var(--violet-soft);color:var(--violet-d)}
+.assets-head{display:flex;gap:8px;margin-bottom:10px}
+.assets-head .btn{flex:1;font-size:12.5px;padding:0 6px}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.search-wrap .inp{padding-left:38px}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px;cursor:pointer;transition:transform .12s,box-shadow .15s}
+.bcard:active{transform:scale(.995)}
+.bc-head{background:var(--band);color:#fff;padding:8px 12px 7px;text-align:center;position:relative}
+.bc-type{font-size:10px;font-weight:700;letter-spacing:.06em;opacity:.92;line-height:1.2}
+.bc-name{font-size:14.5px;font-weight:800;letter-spacing:.03em;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
+.bc-flag{position:absolute;right:8px;top:8px}
+.bc-price{background:var(--tint);color:#1E293B;font-weight:800;font-size:15px;padding:4px 0;text-align:center;border-bottom:1px solid rgba(30,41,59,.14)}
+.bc-body{padding:10px 12px 12px;background:linear-gradient(180deg,var(--tint),#fff 58%)}
+.bc-cap{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:4px}
+.bc-r{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 6px;border-radius:6px}
+.bc-r span{color:#475569}
+.bc-r b{font-weight:700}
+.bc-r.on{background:#fff;box-shadow:0 0 0 1.5px var(--band) inset;font-weight:800}
+.bc-r.on span,.bc-r.on b{color:var(--band);font-weight:800}
+.bc-mono{font-size:10px;color:#475569;text-align:center;border-top:1px solid rgba(30,41,59,.16);border-bottom:1px solid rgba(30,41,59,.16);padding:6px 2px;margin:7px 0;line-height:1.35}
+.bc-cost{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#475569;padding:2px 6px}
+.bc-cost b{font-weight:800}
+.bc-own{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:9px 0 8px;padding-top:8px;border-top:1px dashed rgba(30,41,59,.16)}
+.bdots{display:inline-flex;align-items:center;gap:3px}
+.bd{width:10px;height:10px;border-radius:3px;background:#E2E8F0;border:1px solid var(--line2)}
+.bd.on{background:var(--band);border-color:var(--band)}
+.astar{display:inline-flex;color:var(--amber)}
+.astar svg{fill:var(--amber);stroke:var(--amber-d)}
+.bc-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bc-actions .btn{font-size:12.5px;padding:0 8px;min-height:44px}
+.bcard.dense .bc-body{padding:9px 12px}
+.bcard.dense .bc-rents,.bcard.dense .bc-mono,.bcard.dense .bc-cap{display:none}
+.preview{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:12.5px}
+.preview .kv{padding:3px 0;font-size:12.5px}
+.fin-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.fin-item:last-child{margin-bottom:0}
+.fi-top{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.fi-top .pchip{flex:1;min-width:0}
+.fi-grid{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.fi-grid b{color:var(--text)}
+.progress{height:6px;border-radius:4px;background:#EEF2F7;overflow:hidden;margin:6px 0 9px}
+.progress i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s}
+.progress.pg-amber i{background:linear-gradient(90deg,var(--amber),#FBBF24)}
+.progress.pg-red i{background:linear-gradient(90deg,var(--red),#F87171)}
+.mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.mini-table td{padding:4px 6px;border-bottom:1px solid #F1F5F9}
+.mini-table td:last-child{text-align:right;font-weight:700}
+.macro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:480px){.macro-grid{grid-template-columns:1fr 1fr 1fr}}
+.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 12px;box-shadow:var(--shadow)}
+.m-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+.m-l{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.m-v{font-size:17px;font-weight:800;margin-top:2px}
+.identity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.identity .formula{font-size:12px;color:var(--muted);flex:1;min-width:190px}
+.donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.donut{width:132px;height:132px;flex:none}
+.dn-t{font-size:9px;font-weight:700;fill:var(--muted);letter-spacing:.1em}
+.dn-v{font-size:13px;font-weight:800;fill:var(--text)}
+.legend{flex:1;min-width:168px;display:flex;flex-direction:column;gap:5px}
+.lg-item{display:flex;align-items:center;gap:7px;font-size:12px}
+.lg-item i{width:10px;height:10px;border-radius:3px;flex:none}
+.lg-item span{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row{margin-bottom:10px}.bar-row:last-child{margin-bottom:0}
+.bar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;gap:8px}
+.bar-track{height:10px;border-radius:6px;background:#EEF2F7;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width .5s cubic-bezier(.2,.7,.3,1);min-width:2px}
+.budget-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.share-track{height:7px;border-radius:5px;background:#EEF2F7;overflow:hidden;flex:1}
+.share-fill{display:block;height:100%;border-radius:5px}
+.fc-card{border-left:4px solid var(--stc)}
+.fc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.s-growth{--stc:var(--green)}.s-growth .status-pill{background:var(--green-soft);color:var(--green-d);border:1px solid var(--green-line)}
+.s-debt{--stc:var(--amber)}.s-debt .status-pill{background:var(--amber-soft);color:var(--amber-d);border:1px solid var(--amber-line)}
+.s-risk{--stc:var(--red)}.s-risk .status-pill{background:var(--red-soft);color:var(--red-d);border:1px solid var(--red-line)}
+.spark{width:100%;height:54px;display:block;margin:6px 0}
+.disclaimer{display:flex;gap:8px;font-size:11.5px;color:var(--muted);padding:4px 2px;line-height:1.5}
+.disclaimer svg{flex:none;margin-top:1px;color:var(--faint)}
+#modalRoot{position:relative;z-index:100}
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);animation:fade .18s both}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:90vh;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 40px rgba(15,23,42,.22);animation:slideUp .26s cubic-bezier(.32,.72,.33,1) both}
+.grabber{width:40px;height:4px;border-radius:4px;background:var(--line2);margin:8px auto 0;flex:none}
+.sh-head{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-bottom:1px solid var(--line);flex:none}
+.sh-head h3{font-size:16px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-body{overflow-y:auto;padding:14px 16px calc(14px + var(--safe-b));flex:1}
+.sh-foot{padding:12px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line);display:flex;gap:9px;flex:none;background:#fff}
+.sh-foot .btn{flex:1}
+.rent-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.rent-table td{padding:8px;border-bottom:1px solid #F1F5F9}
+.rent-table td:last-child{text-align:right;font-weight:700}
+.rent-table tr.cur-row td{background:var(--blue-soft);color:var(--blue-d);font-weight:800}
+.hist-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F1F5F9}
+.hist-item:last-child{border-bottom:none}
+.hist-n{width:28px;height:28px;flex:none;border-radius:8px;background:var(--blue-soft);color:var(--blue-d);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.hist-t{flex:1;min-width:0}
+.hist-l{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-time{font-size:11px;color:var(--faint)}
+.hist-item .btn{min-height:44px;font-size:12px;padding:0 12px;flex:none}
+.auc-bid{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(120deg,var(--blue-soft),#fff);border:1px solid var(--blue-line);border-radius:13px;padding:12px 14px;margin-bottom:12px}
+.auc-bid .ab-v{font-size:24px;font-weight:800;color:var(--blue-d)}
+.auc-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
+.auc-list{font-size:12.5px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.auc-row{display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;border-radius:8px;padding:7px 10px}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.swatch{min-height:56px;border-radius:12px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:800;color:var(--muted);background:#fff}
+.swatch i{width:18px;height:18px;border-radius:6px}
+.swatch.on{border-color:var(--blue);color:var(--blue-d);background:var(--blue-soft)}
+.pe-sec{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden;background:#fff}
+.pe-sec>summary{display:flex;align-items:center;gap:9px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;list-style:none;min-height:50px;background:var(--tint)}
+.pe-sec>summary::-webkit-details-marker{display:none}
+.pe-sec>summary .sw{width:14px;height:14px;border-radius:4px;background:var(--band);flex:none}
+.pe-sec>summary .chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+.pe-sec[open]>summary .chev{transform:rotate(180deg)}
+.pe-body{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.pe-item{padding:11px 0;border-bottom:1px dashed var(--line)}
+.pe-item:last-child{border-bottom:none}
+.pe-rents{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.pe-rents .lbl{font-size:8.5px;text-align:center;margin:0 0 3px;letter-spacing:.02em}
+.pe-rents .inp{height:42px;padding:0 4px;font-size:13px;text-align:center}
+.pe-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.pe-3 .inp{height:44px;font-size:14px;padding:0 8px}
+.pe-name{display:flex;gap:7px}
+.pe-name .inp:first-child{flex:1.1}
+.pe-name .inp:last-child{flex:1.4}
+#toastRoot{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--safe-b) + 12px);margin:0 auto;max-width:520px;z-index:120;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:9px;background:#1E293B;color:#fff;border-radius:12px;padding:11px 15px;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.3);max-width:100%;animation:toastIn .28s cubic-bezier(.2,.7,.3,1) both}
+.toast svg{flex:none}
+.toast.t-green svg{color:#34D399}.toast.t-red svg{color:#F87171}.toast.t-amber svg{color:#FBBF24}.toast.t-blue svg{color:#60A5FA}
+.toast.out{animation:toastOut .25s both}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"></div>
+<header id="topbar">
+  <div class="tb-row">
+    <div class="brand">
+      <span class="brand-badge" id="brandIc"></span>
+      <div><div class="brand-t">МЕНЕДЖЕР</div><div class="brand-s" id="brandSub">цифровой банк · офлайн</div></div>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="twrap">
+      <button class="tchip" data-action="timer" id="timerChip" aria-label="Таймер старт/пауза">
+        <span id="timerIcon"></span><span id="timerText" class="num">00:00</span><span class="tdot"></span>
+      </button>
+      <button class="ibtn" data-action="timer-reset" id="timerReset" aria-label="Сброс таймера" hidden></button>
+    </div>
+    <button class="ibtn" data-action="sound" id="soundBtn" aria-label="Звук вкл/выкл"></button>
+  </div>
+  <div class="tb-row tb-row2">
+    <div class="cbchip" aria-label="Ставка ЦБ">
+      <button data-action="cb-" aria-label="Понизить ставку ЦБ" id="cbMinus"></button>
+      <span class="cb-val"><small>ЦБ</small><b id="cbVal" class="num">10%</b></span>
+      <button data-action="cb+" aria-label="Повысить ставку ЦБ" id="cbPlus"></button>
+    </div>
+    <button class="ubtn" data-action="undo" id="undoBtn" aria-label="Отменить последнее действие">
+      <span id="undoIc"></span><span class="u-l">Отмена</span><span class="u-badge num" id="undoCount">0</span>
+    </button>
+    <button class="ibtn amber" data-action="prices" id="priceBtn" aria-label="Стоимость предприятий и филиалов"></button>
+    <button class="ibtn" data-action="go-journal" id="histBtn" aria-label="Журнал и отмена"></button>
+    <div class="tb-spacer"></div>
+    <span class="badge bg-slate num" id="m2Ticker">M2 0</span>
+  </div>
+</header>
+<main id="screen"></main>
+<nav id="tabbar" aria-label="Основная навигация"></nav>
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+(function(){
+'use strict';
+var KEY='menedzher_bank_v4';
+function $(s){return document.querySelector(s);}
+var ICONS={
+dashboard:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+landmark:'<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+factory:'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
+trend:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+vol:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+volx:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
+undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
+history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+minus:'<path d="M5 12h14"/>',
+x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+check:'<polyline points="20 6 9 17 4 12"/>',
+alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+gavel:'<path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+banknote:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/>',
+percent:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+piggy:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+chevr:'<polyline points="9 18 15 12 9 6"/>',
+chev:'<polyline points="6 9 12 15 18 9"/>',
+star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+building:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7Z"/><path d="M5 20h14"/>',
+up:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+down:'<path d="m7 7 10 10"/><path d="M17 7v10"/>',
+arrowup:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+arrowdown:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+circlecheck:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+bot:'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17h6"/>'
+};
+function icon(n,s){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.info)+'</svg>';}
+var GROUPS=[
+ {name:'Фабрики',short:'ФБ',band:'#7C7A2E',tint:'#F6F6DA',build:5000},
+ {name:'Спорт и зрелища',short:'СК',band:'#D98A2B',tint:'#FDEBD2',build:5000},
+ {name:'Транспорт',short:'ТР',band:'#D4569B',tint:'#FBD9EC',build:10000},
+ {name:'Кино и театр',short:'КТ',band:'#E24B4B',tint:'#FBD5D5',build:10000},
+ {name:'Рестораны',short:'РС',band:'#4E8A55',tint:'#E4F0E2',build:15000},
+ {name:'Гостиницы',short:'ГС',band:'#3E7E96',tint:'#DDEBF2',build:15000},
+ {name:'Торговля',short:'ТГ',band:'#A97142',tint:'#F2E3D5',build:20000},
+ {name:'Объединения',short:'ОБ',band:'#7E52A8',tint:'#EBDDF2',build:20000}
+];
+var CARDS=[
+ ['фабрика','ПР. ПОБЕДА',5000,[100,1000,3000,9000,20000]],
+ ['фабрика','им. ВОЛОДАРСКОГО',6000,[400,1500,6000,18000,45000]],
+ ['фабрика','БОЛЬШЕВИЧКА',7000,[600,2000,8000,20000,50000]],
+ ['скк','ЮБИЛЕЙНЫЙ',9000,[700,3000,9000,25000,55000]],
+ ['скк','им. В.И.ЛЕНИНА',10000,[800,4000,10000,30000,60000]],
+ ['стадион','им. С.М.КИРОВА',11000,[1200,5000,15000,35000,65000]],
+ ['троллейбус, трамвай','ТРАНСПОРТ',13000,[1500,6000,20000,40000,70000]],
+ ['метро','МЕТРО',14000,[2000,6500,21000,42000,75000]],
+ ['БМП','БМП',15000,[2100,7000,22000,45000,80000]],
+ ['кинотеатр','КОЛИЗЕЙ',17000,[2200,7500,25000,50000,81000]],
+ ['кинотеатр','ЛЕНИНГРАД',18000,[2300,8000,26000,55000,85000]],
+ ['театр','им. С.М.КИРОВА',19000,[2400,8500,27000,60000,86000]],
+ ['ресторан','УНИВЕРСАЛЬ',21000,[2500,9000,28000,61000,90000]],
+ ['ресторан','СЕВЕР',22000,[3000,9500,29000,65000,95000]],
+ ['ресторан','МЕТРОПОЛЬ',23000,[3200,10000,30000,70000,100000]],
+ ['гостиница','ЛЕНИНГРАД',25000,[3500,11000,31000,75000,110000]],
+ ['гостиница','АСТОРИЯ',26000,[3600,12000,35000,80000,120000]],
+ ['гостиница','ПРИБАЛТИЙСКАЯ',27000,[3800,13000,36000,85000,125000]],
+ ['универмаг','ЮБИЛЕЙ',29000,[3900,14000,34000,90000,130000]],
+ ['торговая фирма','ДЛТ',30000,[4000,15000,40000,95000,135000]],
+ ['универмаг','ГОСТИНЫЙ ДВОР',31000,[4100,16000,45000,100000,150000]],
+ ['объединение','КИРОВСКИЙ ЗАВОД',33000,[4400,17000,50000,120000,170000]],
+ ['объединение','ЛОМО',34000,[4500,18000,60000,140000,180000]],
+ ['объединение','ЭЛЕКТРОСИЛА',35000,[5000,20000,75000,150000,200000]]
+];
+var LEVELS=['пустой участок','1 филиал','2 филиала','3 филиала','предприятия'];
+var LEVELS_UP=['Пустой участок','1 филиал','2 филиала','3 филиала','Предприятия'];
+function freshAssets(){return CARDS.map(function(c,i){
+ var g=Math.floor(i/3);
+ return {id:'a'+(i+1),type:c[0],name:c[1],sector:g,price:c[2],rents:c[3].slice(),
+  branchCost:GROUPS[g].build,enterpriseCost:GROUPS[g].build,owner:null,branches:0,concern:false};});}
+var PCOLORS=['#2563EB','#10B981','#F59E0B','#EF4444','#8B5CF6','#06B6D4'];
+var PNAMES=['Иван','Анна','Пётр','Мария','Ольга','Сергей'];
+var TABS=[
+ {id:'summary',ic:'dashboard',t1:'Сводка',t2:'главная'},
+ {id:'credit',ic:'landmark',t1:'Кредит',t2:'вклад'},
+ {id:'assets',ic:'factory',t1:'Аренда',t2:'активы'},
+ {id:'fines',ic:'receipt',t1:'Штрафы',t2:'журнал'},
+ {id:'forecast',ic:'trend',t1:'Прогноз',t2:'состояние'}
+];
+var NF=new Intl.NumberFormat('ru-RU');
+function fmt(n){return NF.format(Math.round(n||0));}
+function fmtS(n){n=Math.round(n||0);var a=Math.abs(n);
+ if(a>=1000000)return (n/1000000).toFixed(1).replace('.',',')+' млн';
+ if(a>=10000)return Math.round(n/1000)+' тыс.';return fmt(n);}
+function num(v){var x=Number(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?Math.max(0,Math.round(x)):0;}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function timeStr(t){try{return new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function deep(o){return JSON.parse(JSON.stringify(o));}
+function st(i,extra){return ' style="animation-delay:'+Math.min(i*45,360)+'ms;'+(extra||'')+'"';}
+var state=null,undoStack=[],M=null;
+var ui={
+ sound:true,tab:'summary',horizon:3,creditView:'dep',journalView:'log',
+ filters:{sector:'all',owner:'all',q:'',sort:'sector',view:'all',dense:false},
+ journal:{kind:'all',q:''},
+ money:{bank:null,m2:null},
+ forms:{dep:{player:'p1',amount:10000,term:6,rate:12},cr:{player:'p1',amount:10000,term:6},
+        fine:{player:'p1',amount:1000,mode:'now',term:3}},
+ timer:{running:false,acc:0,start:null},
+ setup:{count:4,names:PNAMES.slice(),bank:1000000,capital:20000}
+};
+function validState(s){
+ try{
+  if(!s||[4,5,6].indexOf(s.v)<0)return false;
+  if(!Array.isArray(s.players)||s.players.length<2||s.players.length>6)return false;
+  for(var i=0;i<s.players.length;i++){var p=s.players[i];
+   if(typeof p.id!=='string'||typeof p.name!=='string'||typeof p.color!=='string')return false;
+   if(!isFinite(p.cash)||!isFinite(p.laps))return false;
+   if(!Array.isArray(p.deposits)||!Array.isArray(p.loans))return false;
+   for(var d=0;d<p.deposits.length;d++){var dd=p.deposits[d];
+    if(!isFinite(dd.balance)||!isFinite(dd.principal)||!isFinite(dd.rate)||!isFinite(dd.roundsLeft)||!isFinite(dd.term))return false;}
+   for(var l=0;l<p.loans.length;l++){var ll=p.loans[l];
+    if(!isFinite(ll.remaining)||!isFinite(ll.principal)||!isFinite(ll.rate)||!isFinite(ll.roundsLeft)||!isFinite(ll.term))return false;}}
+  if(!Array.isArray(s.assets)||s.assets.length!==24)return false;
+  if(!s.bank||!isFinite(s.bank.reserve)||!isFinite(s.bank.emitted))return false;
+  if(!s.settings||!isFinite(s.settings.bankStart)||!isFinite(s.settings.roundBonus)||!isFinite(s.settings.cbRate))return false;
+  if(!Array.isArray(s.log))return false;
+  return true;
+ }catch(e){return false;}
+}
+/* ПРАВКА 1: migrate восстанавливает отредактированные пользователем поля карточек */
+function migrate(s){
+ var old={};
+ if(Array.isArray(s.assets))s.assets.forEach(function(a){old[a.id]=a;});
+ s.assets=freshAssets().map(function(a){
+  var o=old[a.id];
+  if(o){
+   a.owner=o.owner||null;
+   a.branches=clamp(num(o.branches),0,3);
+   a.concern=!!o.concern;
+   if(typeof o.name==='string'&&o.name.trim())a.name=o.name.trim();
+   if(typeof o.type==='string'&&o.type.trim())a.type=o.type.trim();
+   if(isFinite(o.price))a.price=num(o.price);
+   if(isFinite(o.branchCost))a.branchCost=num(o.branchCost);
+   if(isFinite(o.enterpriseCost))a.enterpriseCost=num(o.enterpriseCost);
+   if(Array.isArray(o.rents)&&o.rents.length===5&&o.rents.every(function(r){return isFinite(r);}))a.rents=o.rents.map(num);
+  }
+  return a;});
+ var t=s.settings;
+ if(!isFinite(t.feeBarter))t.feeBarter=isFinite(t.barterFee)?t.barterFee:5;
+ if(!isFinite(t.feeTransfer))t.feeTransfer=0;
+ if(!isFinite(t.feeAuction))t.feeAuction=0;
+ if(!isFinite(t.grant))t.grant=3000;
+ if(!isFinite(t.startCapital))t.startCapital=20000;
+ delete t.barterFee;
+ if(typeof s.seeded!=='boolean')s.seeded=false;
+ if(!isFinite(s.round))s.round=s.players.reduce(function(m,p){return Math.max(m,p.laps);},0);
+ if(!Array.isArray(s.rounds))s.rounds=[];
+ s.v=6;
+ return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:6,state:state,undo:undoStack,ui:ui}));}catch(e){}}
+function load(){
+ try{
+  var raw=localStorage.getItem(KEY);if(!raw)return null;
+  var d=JSON.parse(raw);
+  if(!d||!d.state||!validState(d.state))return null;
+  var stack=(Array.isArray(d.undo)?d.undo:[]).filter(function(u){
+   if(!u||typeof u.snap!=='string')return false;
+   try{return validState(JSON.parse(u.snap));}catch(e){return false;}
+  }).slice(-20).map(function(u){return {label:u.label,time:u.time,snap:JSON.stringify(migrate(JSON.parse(u.snap)))};});
+  return {state:migrate(d.state),undo:stack,ui:d.ui||{}};
+ }catch(e){return null;}
+}
+var AC=null,master=null;
+function ensureAudio(){
+ try{
+  if(!AC){var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+   AC=new Ctx();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);}
+  if(AC.state==='suspended'){var pr=AC.resume();if(pr&&pr.catch)pr.catch(function(){});}
+ }catch(e){}
+}
+function note(f,o){
+ if(!AC)return;o=o||{};
+ try{
+  var t0=AC.currentTime+.02+(o.t||0),d=o.d||.2,v=o.v||.15;
+  var osc=AC.createOscillator(),g=AC.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t0);
+  if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t0+d);
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.exponentialRampToValueAtTime(v,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  osc.connect(g);g.connect(master);osc.start(t0);osc.stop(t0+d+.06);
+ }catch(e){}
+}
+function play(name){
+ if(!ui.sound)return;ensureAudio();if(!AC)return;
+ switch(name){
+  case 'click':note(1700,{d:.04,type:'triangle',v:.07});break;
+  case 'income':[523.25,659.25,783.99].forEach(function(f,i){note(f,{t:i*.07,d:.5,v:.13});});break;
+  case 'buy':note(392,{d:.14,type:'triangle',v:.15});note(523.25,{t:.11,d:.24,type:'triangle',v:.15});break;
+  case 'transfer':note(440,{d:.16,to:659.25,v:.14});note(659.25,{t:.13,d:.22,to:440,v:.11});break;
+  case 'penalty':note(329.63,{d:.42,to:261.63,v:.16});note(164.81,{t:.05,d:.36,to:130.81,type:'triangle',v:.08});break;
+  case 'auction':[523.25,659.25,783.99,1046.5].forEach(function(f,i){note(f,{t:i*.08,d:.32,type:'triangle',v:.12});});break;
+  case 'undo':note(880,{d:.12,to:440,type:'triangle',v:.12});note(660,{t:.1,d:.17,to:330,type:'triangle',v:.1});break;
+ }
+}
+document.addEventListener('pointerdown',ensureAudio,{passive:true});
+function addLog(kind,text){if(!state)return;state.log.unshift({t:Date.now(),kind:kind,text:text});if(state.log.length>150)state.log.length=150;}
+var TOAST_IC={green:'up',red:'down',amber:'alert',blue:'info'};
+function toast(kind,text){
+ var root=$('#toastRoot');if(!root)return;
+ while(root.children.length>=3)root.removeChild(root.firstChild);
+ var el=document.createElement('div');el.className='toast t-'+kind;
+ el.innerHTML=icon(TOAST_IC[kind]||'info',18)+'<span>'+esc(text)+'</span>';
+ root.appendChild(el);
+ setTimeout(function(){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},260);},2700);
+}
+function pushUndo(label){undoStack.push({label:label,time:Date.now(),snap:JSON.stringify(state)});if(undoStack.length>20)undoStack.shift();}
+function doUndo(steps){
+ if(!undoStack.length){toast('blue','Нет действий для отмены');return;}
+ steps=clamp(steps||1,1,undoStack.length);
+ var entry=null;for(var i=0;i<steps;i++)entry=undoStack.pop();
+ try{state=JSON.parse(entry.snap);}catch(e){toast('red','Ошибка отката');return;}
+ aiInitFlags();fixRefs();save();render();if(M&&M.live)renderModal();play('undo');
+ toast('blue',steps>1?('Отменено действий: '+steps):('Отменено: '+entry.label));
+}
+function commit(label,fn,opts){
+ opts=opts||{};pushUndo(label);fn();
+ if(opts.log!==false)addLog(opts.logKind||'info',opts.logText||label);
+ aiChecks();
+ ui.money.bank=null;ui.money.m2=null;
+ fixRefs();save();render();
+ if(M&&M.live)renderModal();
+ if(opts.sound)play(opts.sound);
+ if(opts.toast)toast(opts.toastKind||'green',opts.toast);
+}
+function bankPay(amount){
+ amount=Math.round(amount);if(amount<=0)return 0;var em=0;
+ if(state.bank.reserve<amount){em=amount-state.bank.reserve;state.bank.emitted+=em;state.bank.reserve+=em;}
+ state.bank.reserve-=amount;return em;
+}
+function bankReceive(amount){state.bank.reserve+=Math.round(amount);}
+function settleBank(){
+ if(state.bank.emitted<0){state.bank.reserve+=state.bank.emitted;state.bank.emitted=0;}
+ if(state.bank.reserve<0){state.bank.emitted+=-state.bank.reserve;state.bank.reserve=0;}
+ if(state.settings.bankStart<0)state.settings.bankStart=0;
+}
+function playerById(id){for(var i=0;i<state.players.length;i++)if(state.players[i].id===id)return state.players[i];return null;}
+function assetById(id){for(var i=0;i<state.assets.length;i++)if(state.assets[i].id===id)return state.assets[i];return null;}
+function assetValue(a){return a.price+a.branches*a.branchCost+(a.concern?a.enterpriseCost:0);}
+function ownsSector(pid,sector){
+ if(!pid)return false;
+ var list=state.assets.filter(function(a){return a.sector===sector;});
+ return list.length===3&&list.every(function(a){return a.owner===pid;});
+}
+function rentFor(a){
+ if(!a.owner)return {amount:0,mono:false,doubled:false,label:'Нет владельца',level:0};
+ var mono=ownsSector(a.owner,a.sector),lvl=a.concern?4:a.branches,amount=a.rents[lvl],doubled=false;
+ if(mono&&a.branches===0&&!a.concern){amount=a.rents[0]*2;doubled=true;}
+ return {amount:amount,mono:mono,doubled:doubled,level:lvl,label:a.concern?'Предприятия':(a.branches>0?LEVELS_UP[a.branches]:'Пустой участок')};
+}
+function pAssets(pid){return state.assets.filter(function(a){return a.owner===pid;});}
+function pStats(p){
+ var assets=pAssets(p.id).reduce(function(s,a){return s+assetValue(a);},0);
+ var deps=p.deposits.reduce(function(s,d){return s+d.balance;},0);
+ var debts=p.loans.reduce(function(s,l){return s+l.remaining;},0);
+ return {assets:assets,deps:deps,debts:debts,net:p.cash+assets+deps-debts};
+}
+function m2Total(){return state.players.reduce(function(s,p){return s+p.cash+p.deposits.reduce(function(x,d){return x+d.balance;},0);},0);}
+function obligations(){return state.players.reduce(function(s,p){return s+p.deposits.reduce(function(x,d){return x+d.balance;},0);},0);}
+function assetsTotal(){return state.assets.reduce(function(s,a){return s+(a.owner?assetValue(a):0);},0);}
+function lapsTotal(){return state.players.reduce(function(s,p){return s+p.laps;},0);}
+function identity(){
+ var left=state.settings.bankStart+state.bank.emitted;
+ var right=state.bank.reserve+state.players.reduce(function(s,p){return s+p.cash;},0);
+ return {left:left,right:right,ok:left===right};
+}
+function depRate(term){return clamp(state.settings.cbRate+({3:0,6:2,12:4}[term]||0),0,60);}
+function crRate(term){return clamp(state.settings.cbRate+4+({3:0,6:1,12:2}[term]||0),0,80);}
+function fineRate(){return clamp(state.settings.cbRate+5,0,80);}
+function depProjection(amount,rate,term){
+ var bal=amount,rows=[];
+ for(var i=1;i<=term;i++){var intr=Math.round(bal*rate/100);bal+=intr;rows.push({i:i,intr:intr,bal:bal});}
+ return {final:bal,profit:bal-amount,rows:rows};
+}
+function loanPayment(l){
+ var intr=Math.round(l.remaining*l.rate/100);
+ var pp=l.roundsLeft<=1?l.remaining:Math.min(l.remaining,Math.round(l.principal/l.term));
+ return {intr:intr,pp:pp,total:intr+pp};
+}
+function loanSchedule(principal,rate,term){
+ var rem=principal,totalInt=0,first=0;
+ for(var r=term;r>=1;r--){
+  var intr=Math.round(rem*rate/100);
+  var pp=r<=1?rem:Math.min(rem,Math.round(principal/term));
+  if(r===term)first=intr+pp;totalInt+=intr;rem-=pp;}
+ return {first:first,totalInt:totalInt};
+}
+function advancePart(p){
+ var part={pid:p.id,cashDelta:0,bankR:0,bankE:0,deps:[],loans:[],bonus:state.settings.roundBonus};
+ var b0=state.bank.reserve,e0=state.bank.emitted,c0=p.cash;
+ p.laps++;
+ bankPay(part.bonus);p.cash+=part.bonus;
+ p.deposits.slice().forEach(function(d){
+  var snap=deep(d),i=Math.round(d.balance*d.rate/100);
+  d.balance+=i;d.accrued+=i;d.roundsLeft--;
+  var rec={id:d.id,interest:i,matured:false,payout:0,snap:snap};
+  if(d.roundsLeft<=0){rec.matured=true;rec.payout=d.balance;bankPay(d.balance);p.cash+=d.balance;
+   p.deposits=p.deposits.filter(function(x){return x.id!==d.id;});}
+  part.deps.push(rec);
+ });
+ p.loans.slice().forEach(function(l){
+  var snap=deep(l),pay=loanPayment(l);
+  p.cash-=pay.total;bankReceive(pay.total);
+  l.remaining-=pay.pp;l.roundsLeft--;
+  var rec={id:l.id,pp:pay.pp,payment:pay.total,intr:pay.intr,type:l.type,closed:false,snap:snap};
+  if(l.remaining<=0||l.roundsLeft<=0){rec.closed=true;p.loans=p.loans.filter(function(x){return x.id!==l.id;});}
+  part.loans.push(rec);
+ });
+ part.cashDelta=p.cash-c0;part.bankR=state.bank.reserve-b0;part.bankE=state.bank.emitted-e0;
+ part.endCash=p.cash;part.lap=p.laps;
+ return part;
+}
+function reversePart(part){
+ var p=playerById(part.pid);if(!p)return false;
+ p.cash-=part.cashDelta;
+ p.laps=Math.max(0,p.laps-1);
+ state.bank.reserve-=part.bankR;
+ state.bank.emitted-=part.bankE;
+ part.deps.forEach(function(rec){
+  var d=null;p.deposits.forEach(function(x){if(x.id===rec.id)d=x;});
+  if(rec.matured||!d){p.deposits=p.deposits.filter(function(x){return x.id!==rec.id;});p.deposits.push(deep(rec.snap));}
+  else{d.balance-=rec.interest;d.accrued=Math.max(0,d.accrued-rec.interest);d.roundsLeft++;}
+ });
+ part.loans.forEach(function(rec){
+  var l=null;p.loans.forEach(function(x){if(x.id===rec.id)l=x;});
+  if(rec.closed||!l){p.loans=p.loans.filter(function(x){return x.id!==rec.id;});p.loans.push(deep(rec.snap));}
+  else{l.remaining+=rec.pp;l.roundsLeft++;}
+ });
+ settleBank();
+ return true;
+}
+function pushRound(scope,pid,parts){
+ state.rounds.push({id:uid(),t:Date.now(),scope:scope,pid:pid||null,round:state.round,parts:parts});
+ if(state.rounds.length>40)state.rounds.shift();
+}
+function partSummary(part){
+ var p=playerById(part.pid),ev=[];
+ ev.push({kind:'green',text:'Бонус за круг',amount:part.bonus,sign:'+'});
+ part.deps.forEach(function(d){
+  ev.push({kind:'blue',text:'Вклад: капитализация',amount:d.interest,sign:'+'});
+  if(d.matured)ev.push({kind:'green',text:'Вклад выплачен (срок истёк)',amount:d.payout,sign:'+'});
+ });
+ part.loans.forEach(function(l){
+  ev.push({kind:'red',text:l.type==='fine'?'Платёж рассрочки штрафа':'Платёж по кредиту',amount:l.payment,sign:'-'});
+  if(l.closed)ev.push({kind:'blue',text:l.type==='fine'?'Рассрочка закрыта':'Кредит погашен',amount:0,sign:''});
+ });
+ if(part.endCash<0)ev.push({kind:'amber',text:'Кассовый разрыв: наличные ниже нуля',amount:part.endCash,sign:''});
+ return {p:p,ev:ev,endCash:part.endCash,lap:part.lap};
+}
+function windDown(p){
+ var seized=Math.max(0,p.cash);
+ if(seized>0)bankReceive(seized);
+ if(p.cash<0)bankPay(-p.cash);
+ p.cash=0;
+ var lostDep=p.deposits.reduce(function(s,d){return s+d.balance;},0);
+ var lostDebt=p.loans.reduce(function(s,l){return s+l.remaining;},0);
+ p.deposits=[];p.loans=[];
+ var freed=0;
+ state.assets.forEach(function(a){if(a.owner===p.id){a.owner=null;a.branches=0;a.concern=false;freed++;}});
+ return {seized:seized,lostDep:lostDep,lostDebt:lostDebt,freed:freed};
+}
+function bankruptcy(p){var res=windDown(p);res.em=bankPay(state.settings.grant);p.cash+=state.settings.grant;res.grant=state.settings.grant;return res;}
+function freeColor(){
+ for(var i=0;i<PCOLORS.length;i++){if(!state.players.some(function(p){return p.color===PCOLORS[i];}))return PCOLORS[i];}
+ return PCOLORS[state.players.length%PCOLORS.length];
+}
+function fixRefs(){
+ if(!state)return;
+ var ids=state.players.map(function(p){return p.id;});
+ ['dep','cr','fine'].forEach(function(k){if(ids.indexOf(ui.forms[k].player)<0)ui.forms[k].player=state.players[0].id;});
+ if(ui.filters.owner!=='all'&&ui.filters.owner!=='free'&&ids.indexOf(ui.filters.owner)<0)ui.filters.owner='all';
+ if(M&&M.pid&&ids.indexOf(M.pid)<0&&M.type!=='confirm')closeModal();
+}
+function opBuy(p,a){p.cash-=a.price;bankReceive(a.price);a.owner=p.id;addLog('info',p.name+' купил «'+a.name+'» за '+fmt(a.price));aiMonoNote(p,a.sector);}
+function opBranch(p,a){var c=a.branchCost;p.cash-=c;bankReceive(c);a.branches++;addLog('info',p.name+': филиал '+a.branches+' на «'+a.name+'» (−'+fmt(c)+')');}
+function opDeposit(p,amount,term,rate){
+ p.cash-=amount;bankReceive(amount);
+ p.deposits.push({id:uid(),principal:amount,balance:amount,accrued:0,rate:rate,term:term,roundsLeft:term});
+ addLog('info',p.name+': вклад '+fmt(amount)+' ₽ под '+rate+'% на '+term+' круг.');
+}
+function opCredit(p,amount,term){
+ var rate=crRate(term),em=bankPay(amount);p.cash+=amount;
+ p.loans.push({id:uid(),type:'credit',principal:amount,remaining:amount,rate:rate,term:term,roundsLeft:term});
+ addLog('amber',p.name+': кредит '+fmt(amount)+' ₽ под '+rate+'% на '+term+' круг.'+(em?' Эмиссия '+fmt(em):''));
+ return rate;
+}
+function opFinePlan(p,amount,term){
+ var rate=fineRate();
+ p.loans.push({id:uid(),type:'fine',principal:amount,remaining:amount,rate:rate,term:term,roundsLeft:term});
+ addLog('red',p.name+': рассрочка штрафа '+fmt(amount)+' ₽ под '+rate+'% на '+term+' круг.');
+ return rate;
+}
+function buildState(count,names,bank,capital){
+ state={v:6,createdAt:Date.now(),seeded:false,round:0,rounds:[],
+  settings:{startCapital:capital,roundBonus:10000,bankStart:bank,cbRate:10,feeBarter:5,feeTransfer:0,feeAuction:0,grant:3000},
+  bank:{reserve:bank,emitted:0},players:[],assets:freshAssets(),log:[]};
+ for(var i=0;i<count;i++){
+  var p={id:'p'+(i+1),name:(names[i]||'').trim()||('Игрок '+(i+1)),color:PCOLORS[i],cash:0,laps:0,deposits:[],loans:[]};
+  state.players.push(p);bankPay(capital);p.cash=capital;}
+ addLog('info','Партия создана: '+count+' игроков, резерв Банка '+fmt(bank)+' ₽');
+}
+function seedDemo(){
+ buildState(4,['Иван','Анна','Пётр','Мария'],1000000,20000);
+ state.seeded=true;
+ var P=state.players;
+ opBuy(P[0],assetById('a1'));opBuy(P[0],assetById('a2'));opBuy(P[0],assetById('a3'));
+ opBuy(P[1],assetById('a4'));opBranch(P[1],assetById('a4'));opCredit(P[1],20000,6);opBranch(P[1],assetById('a4'));
+ opBuy(P[2],assetById('a7'));opCredit(P[2],15000,3);opBuy(P[2],assetById('a8'));opFinePlan(P[2],6000,3);
+ opBuy(P[3],assetById('a10'));opCredit(P[3],30000,3);opBuy(P[3],assetById('a11'));
+ opDeposit(P[3],5000,3,depRate(3));opFinePlan(P[3],9000,3);
+ state.round=1;
+ pushRound('all',null,state.players.map(advancePart));
+ opDeposit(P[0],10000,6,depRate(6));
+ pushRound('one',P[0].id,[advancePart(P[0])]);
+ addLog('info','Демо-партия по карточкам «Менеджера»: монополия фабрик, 2 вклада, 3 кредита, 2 рассрочки');
+ ui.forms.dep={player:'p1',amount:10000,term:6,rate:depRate(6)};
+ ui.forms.cr={player:'p2',amount:10000,term:6};
+ ui.forms.fine={player:'p3',amount:1000,mode:'now',term:3};
+}
+function timerElapsed(){var t=ui.timer;return t.acc+(t.running&&t.start?Date.now()-t.start:0);}
+function timerFmt(ms){
+ var s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);
+ function z(n){return (n<10?'0':'')+n;}
+ return h>0?(h+':'+z(m%60)+':'+z(s%60)):(z(m)+':'+z(s%60));
+}
+function timerTick(){
+ var el=$('#timerText');if(!el||!state)return;
+ el.textContent=timerFmt(timerElapsed());
+ $('#timerChip').classList.toggle('running',ui.timer.running);
+ $('#timerIcon').innerHTML=icon(ui.timer.running?'pause':'play',16);
+ $('#timerReset').hidden=!(timerElapsed()>0&&!ui.timer.running);
+}
+/* ===== ИИ-СОВЕТНИК: экспертная система, 100% офлайн =====
+   Все расчёты ленивые: вызываются только при отрисовке вкладки или модалки.
+   Нет setInterval, нет deep-клонов: прямые проходы по state.players / state.assets. */
+var aiSeenEm=false,aiNeg={};
+function aiInitFlags(){aiSeenEm=state.bank.emitted>0;aiNeg={};state.players.forEach(function(p){if(p.cash<0)aiNeg[p.id]=1;});}
+function aiChecks(){
+ if(state.bank.emitted>0&&!aiSeenEm){aiSeenEm=true;addLog('amber','ИИ: первая эмиссия ЦБ '+fmt(state.bank.emitted)+' ₽ — следите за ростом денежной массы M2');}
+ state.players.forEach(function(p){
+  var neg=p.cash<0;
+  if(neg&&!aiNeg[p.id]){aiNeg[p.id]=1;addLog('red','ИИ: '+p.name+' ушёл в минус ('+fmt(p.cash)+' ₽) — риск кассового разрыва');}
+  else if(!neg&&aiNeg[p.id])aiNeg[p.id]=0;});
+}
+function aiMonoNote(p,sector){if(ownsSector(p.id,sector))addLog('violet','ИИ: '+p.name+' закрыл монополию «'+GROUPS[sector].name+'» — аренда пустых участков ×2');}
+function aiEmitNeed(hz){
+ var res=state.bank.reserve,em=0,bonus=state.settings.roundBonus,n=state.players.length,deps=[],loans=[],i;
+ for(i=0;i<n;i++){var p=state.players[i];
+  for(var d=0;d<p.deposits.length;d++)deps.push({b:p.deposits[d].balance,r:p.deposits[d].rate,l:p.deposits[d].roundsLeft});
+  for(var l=0;l<p.loans.length;l++)loans.push({rem:p.loans[l].remaining,rate:p.loans[l].rate,pr:p.loans[l].principal,l:p.loans[l].roundsLeft,term:p.loans[l].term});}
+ function vp(a){if(a<=0)return;if(res<a){em+=a-res;res=a;}res-=a;}
+ for(var r=0;r<hz;r++){
+  vp(bonus*n);
+  deps=deps.filter(function(x){var it=Math.round(x.b*x.r/100);x.b+=it;x.l--;if(x.l<=0){vp(x.b);return false;}return true;});
+  loans=loans.filter(function(x){var q=loanPayment(x);res+=q.total;x.rem-=q.pp;x.l--;return!(x.rem<=0||x.l<=0);});}
+ return em;
+}
+function aiMaxRentOpp(pid){var m=0;for(var i=0;i<state.assets.length;i++){var a=state.assets[i];if(a.owner&&a.owner!==pid){var r=rentFor(a).amount;if(r>m)m=r;}}return m;}
+function aiMaxRentBoard(){var m=0;for(var i=0;i<state.assets.length;i++){var a=state.assets[i];var v=a.owner?rentFor(a).amount:a.rents[0];if(v>m)m=v;}return m;}
+function aiBankAdvice(){
+ var res=state.bank.reserve,ob=obligations(),em=state.bank.emitted,b0=state.settings.bankStart,avg=0;
+ state.players.forEach(function(p){avg+=p.cash;});avg/=(state.players.length||1);
+ if(res<ob*1.2||aiEmitNeed(3)>0)return{cls:'note-warn',ic:'zap',tx:'резерв '+fmt(res)+' ₽ ниже 120% обязательств по вкладам ('+fmt(Math.round(ob*1.2))+' ₽) либо прогноз на 3 круга требует эмиссии. Повысьте ставку ЦБ на 2–3% ('+state.settings.cbRate+'% → '+clamp(state.settings.cbRate+2,1,30)+'%), чтобы сдержать отток средств.'};
+ if(em>b0*0.15)return{cls:'note-warn',ic:'alert',tx:'эмиссия ЦБ '+fmt(em)+' ₽ превысила 15% начального резерва — перегрев денежной массы M2 ('+fmt(m2Total())+' ₽). Поднимите комиссию бартера/аукциона или проведите аукцион свободных активов ('+state.assets.filter(function(a){return !a.owner;}).length+' шт).'};
+ if(avg<10000&&res>b0*0.8)return{cls:'note-info',ic:'trend',tx:'у игроков в среднем '+fmt(Math.round(avg))+' ₽ наличных (< 10 000), а резерв составляет '+Math.round(res/b0*100)+'% начального. Снизьте ставку ЦБ для стимулирования покупок и кредитования.'};
+ return{cls:'note-green',ic:'shield',tx:'монетарный баланс стабилен, изменение ставки ЦБ не требуется.'};
+}
+function aiBankBlock(){var a=aiBankAdvice();return '<div class="note ai-note '+a.cls+'">'+icon(a.ic,15)+'<span><b>Рекомендация ИИ-банкира:</b> '+a.tx+'</span></div>';}
+function aiPlayerAdvice(p){
+ var out=[],mr=aiMaxRentOpp(p.id),i;
+ if(p.cash<mr)out.push({cls:'note-warn',tx:'риск кассового разрыва: максимальная аренда соперников '+fmt(mr)+' ₽ перекрывает ваши наличные '+fmt(p.cash)+' ₽. Придержите деньги или продайте 1 филиал.'});
+ for(var g=0;g<GROUPS.length;g++){var mine=0,miss=null;
+  for(i=0;i<state.assets.length;i++){var a=state.assets[i];if(a.sector!==g)continue;if(a.owner===p.id)mine++;else if(!miss)miss=a;}
+  if(mine===2&&miss)out.push({cls:'note-info',tx:'до монополии ×2 в группе «'+GROUPS[g].name+'» не хватает «'+miss.name+'» ('+fmt(miss.price)+' ₽). '+(miss.owner?'Предложите бартер или выкуп владельцу '+playerById(miss.owner).name+'.':'Выкупите у Банка: монополия удваивает аренду пустого участка.')});}
+ var cr=null;for(i=0;i<p.loans.length;i++)if(p.loans[i].type==='credit'&&(!cr||p.loans[i].rate>cr.rate))cr=p.loans[i];
+ if(p.cash>25000&&p.cash>=mr)out.push({cls:'note-green',tx:'свободные наличные '+fmt(p.cash)+' ₽ (> 25 000) и угрозы высокой аренды нет — откройте вклад под '+depRate(6)+'% со сложным процентом.'});
+ if(cr&&p.cash>cr.remaining)out.push({cls:'note-info',tx:'дорогой кредит под '+cr.rate+'% при свободных деньгах: досрочное погашение '+fmt(cr.remaining)+' ₽ остановит проценты ('+fmt(Math.round(cr.remaining*cr.rate/100))+' ₽ за круг).'});
+ if(!out.length)out.push({cls:'note-green',tx:'позиция сбалансирована: наличные перекрывают максимальную аренду, долговой нагрузки нет.'});
+ return out;
+}
+function aiPlayerAdviceHTML(p){return aiPlayerAdvice(p).map(function(a){return '<div class="note ai-note '+a.cls+'">'+icon('bot',14)+'<span>'+a.tx+'</span></div>';}).join('');}
+function aiPlayerNote(p){var a=aiPlayerAdvice(p)[0];return '<div class="note ai-note '+a.cls+'" style="margin-top:6px">'+icon('bot',13)+'<span><b>Совет ИИ:</b> '+a.tx+'</span></div>';}
+function aiDealAdvice(a,buyer){
+ var out=[];if(!a||!buyer)return out;var have=0,i;
+ for(i=0;i<state.assets.length;i++){var x=state.assets[i];if(x.sector===a.sector&&x.owner===buyer.id&&x.id!==a.id)have++;}
+ if(have===2)out.push('закрывает вашу монополию ×2 в группе «'+GROUPS[a.sector].name+'»');
+ if(a.owner&&a.owner!==buyer.id){var oh=0;
+  for(i=0;i<state.assets.length;i++){var y=state.assets[i];if(y.sector===a.sector&&y.owner===a.owner&&y.id!==a.id)oh++;}
+  if(oh===2)out.push('блокирует монополию соперника '+playerById(a.owner).name);}
+ var mb=aiMaxRentBoard();
+ if(buyer.cash-a.price<mb)out.push('оставляет лишь '+fmt(buyer.cash-a.price)+' ₽ против максимальной аренды доски '+fmt(mb)+' ₽');
+ return out;
+}
+function aiDealNote(a,buyer){var o=aiDealAdvice(a,buyer);if(!o.length)return '';return '<div class="note ai-note note-info">'+icon('bot',14)+'<span><b>ИИ-оценка сделки:</b> '+o.join('; ')+'.</span></div>';}
+function aiBarterNote(c){
+ if(!c.aA)return '';
+ var n1=aiDealAdvice(c.aB,c.A).map(function(t){return c.A.name+': '+t;});
+ var n2=aiDealAdvice(c.aA,c.B).map(function(t){return c.B.name+': '+t;});
+ var all=n1.concat(n2);if(!all.length)return '';
+ return '<div class="note ai-note note-info">'+icon('bot',14)+'<span><b>ИИ-обмен:</b> '+all.join('; ')+'.</span></div>';
+}
+function pchip(p){return '<span class="pchip"><i style="background:'+p.color+'"></i><span>'+esc(p.name)+'</span></span>';}
+function kv(k,v,cls){return '<div class="kv"><span class="k">'+k+'</span><span class="v num '+(cls||'')+'">'+v+'</span></div>';}
+function opIcon(kind){return {green:'up',red:'down',amber:'zap',blue:'info',violet:'swap'}[kind]||'info';}
+function opClass(kind){return {green:'oi-green',red:'oi-red',amber:'oi-amber',blue:'oi-blue',violet:'oi-violet'}[kind]||'oi-blue';}
+function opListHTML(items,clip){
+ return '<div class="oplist">'+items.map(function(o){
+  return '<div class="op"><span class="op-ic '+opClass(o.kind)+'">'+icon(opIcon(o.kind),15)+'</span>'
+  +'<span class="op-txt'+(clip?' clip':'')+'">'+esc(o.text)+'</span><span class="op-time num">'+timeStr(o.t)+'</span></div>';
+ }).join('')+'</div>';
+}
+function playerOptions(sel){
+ return state.players.map(function(p){
+  return '<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+' · '+fmt(p.cash)+' ₽</option>';}).join('');
+}
+function updateNav(){
+ $('#tabbar').innerHTML=TABS.map(function(t){
+  return '<button class="tab'+(ui.tab===t.id?' on':'')+'" data-action="tab" data-tab="'+t.id+'"'+(ui.tab===t.id?' aria-current="page"':'')+'>'
+  +icon(t.ic,21)+'<span class="t1">'+t.t1+'</span><span class="t2">'+t.t2+'</span></button>';
+ }).join('');
+}
+function updateHeader(){
+ if(!state)return;
+ $('#soundBtn').innerHTML=icon(ui.sound?'vol':'volx',20);
+ $('#soundBtn').classList.toggle('on',ui.sound);
+ $('#soundBtn').setAttribute('aria-pressed',ui.sound?'true':'false');
+ $('#cbVal').textContent=state.settings.cbRate+'%';
+ $('#undoCount').textContent=undoStack.length;
+ $('#undoBtn').classList.toggle('empty',undoStack.length===0);
+ $('#m2Ticker').textContent='M2 '+fmtS(m2Total());
+ $('#brandSub').textContent=(state.seeded?'демо-партия':'партия')+' · круг '+state.round;
+ timerTick();
+}
+function render(){
+ if(!state)seedDemo();
+ updateHeader();updateNav();
+ var scr=$('#screen');
+ if(ui.tab==='credit')scr.innerHTML=renderCredit();
+ else if(ui.tab==='assets')scr.innerHTML=renderAssets();
+ else if(ui.tab==='fines')scr.innerHTML=renderFines();
+ else if(ui.tab==='forecast')scr.innerHTML=renderForecast();
+ else scr.innerHTML=renderSummary();
+}
+function paramSlider(label,field,value,min,max,cls){
+ return '<div class="param"><div class="param-head"><span class="lbl" style="margin:0">'+label+'</span>'
+ +'<span class="param-val num" id="pv-'+field+'">'+value+'%</span></div>'
+ +'<input type="range" class="'+(cls||'')+'" min="'+min+'" max="'+max+'" step="1" value="'+value+'" data-input="set-'+field+'" aria-label="'+label+'"></div>';
+}
+function moneyBlock(kind,title,ic,current,draft,chips){
+ var val=draft!=null?draft:current;
+ return '<div class="money-block"><div class="money-head"><span class="op-ic '+kind.ic+'">'+icon(ic,15)+'</span><b>'+title+'</b>'
+ +'<span class="cur-val num">'+fmt(current)+' ₽</span></div>'
+ +'<div class="money-row"><div class="field"><input class="inp num" type="number" min="0" inputmode="numeric" value="'+val+'" data-input="money-'+kind.key+'" aria-label="'+title+'"></div>'
+ +'<button class="btn b-primary" data-action="money-apply" data-target="'+kind.key+'">'+icon('check',16)+'Применить</button></div>'
+ +'<div class="money-chips">'+chips.map(function(v){
+   return '<button class="chip" data-action="money-quick" data-target="'+kind.key+'" data-v="'+v+'">'+(v>0?'+':'−')+fmt(Math.abs(v))+'</button>';}).join('')+'</div></div>';
+}
+function renderSummary(){
+ var idn=identity(),s=state.settings;
+ var h='<div class="card hero anim">'
+ +'<div class="hero-top"><span class="hero-ic">'+icon('landmark',23)+'</span>'
+ +'<div style="flex:1;min-width:0"><div class="hero-l">Касса Банка</div><div class="hero-v num">'+fmt(state.bank.reserve)+' <span class="cur">₽</span></div></div>'
+ +'<button class="ibtn" data-action="tab" data-tab="credit" aria-label="Кредит и вклад">'+icon('chevr',19)+'</button></div>'
+ +'<div class="hero-chips">'
+ +'<span class="badge '+(state.bank.emitted>0?'bg-amber':'bg-slate')+'">'+icon('zap',11)+'Эмиссия '+fmt(state.bank.emitted)+'</span>'
+ +'<span class="badge bg-green">'+icon('coins',11)+'M2 '+fmt(m2Total())+'</span>'
+ +'<span class="badge bg-violet">'+icon('factory',11)+'Активы '+fmtS(assetsTotal())+'</span>'
+ +'<span class="badge '+(idn.ok?'bg-blue':'bg-red')+'">'+icon(idn.ok?'circlecheck':'alert',11)+(idn.ok?'Баланс сходится':'Расхождение')+'</span>'
+ +(state.seeded?'<span class="badge bg-amber">'+icon('info',11)+'Демо</span>':'')
+ +'</div></div>';
+ h+='<div class="sec-h">'+icon('repeat',18)+'<h2>Круг партии</h2><span class="hint">вклады и кредиты считаются по кругам</span></div>';
+ h+='<div class="card round-card anim"'+st(1)+'>'
+ +'<div class="round-row">'
+ +'<button class="round-btn minus" data-action="round-global" data-dir="-1" aria-label="Минус один круг">'+icon('minus',20)+'−1 круг</button>'
+ +'<div class="round-mid"><div class="round-l">Общий счётчик</div><div class="round-n num">'+state.round+'</div>'
+ +'<div class="round-sub">Сумма кругов игроков: <b class="num">'+lapsTotal()+'</b> · записей в истории: <b class="num">'+state.rounds.length+'</b></div></div>'
+ +'<button class="round-btn plus" data-action="round-global" data-dir="1" aria-label="Плюс один круг">'+icon('plus',20)+'+1 круг</button>'
+ +'</div>'
+ +'<div class="round-flow">'
+ +'<span class="badge bg-green">'+icon('plus',11)+'Бонус всем +'+fmt(s.roundBonus)+'</span>'
+ +'<span class="badge bg-blue">'+icon('piggy',11)+'Капитализация вкладов</span>'
+ +'<span class="badge bg-red">'+icon('card',11)+'Платежи по кредитам</span>'
+ +'<span class="badge bg-amber">'+icon('alert',11)+'Рассрочки штрафов</span>'
+ +'</div>'
+ +'<div class="note note-info">'+icon('info',15)+'<span>«+1 круг» проводит круг для всех игроков сразу. «−1 круг» точно откатывает последний общий круг: проценты, платежи и эмиссия возвращаются в исходное состояние. Круг отдельного игрока меняется кнопками −1 / +1 на его карточке.</span></div></div>';
+ h+='<div class="sec-h">'+icon('wallet',18)+'<h2>Касса и денежная масса</h2><span class="hint">ручная правка</span></div>';
+ h+='<div class="card anim"'+st(2)+'>'
+ +moneyBlock({key:'bank',ic:'oi-blue'},'Касса Банка','landmark',state.bank.reserve,ui.money.bank,[-50000,-10000,10000,50000,100000])
+ +moneyBlock({key:'m2',ic:'oi-green'},'Денежная масса M2','coins',m2Total(),ui.money.m2,[-50000,-10000,10000,50000,100000])
+ +'<div class="note note-info" style="margin-top:2px">'+icon('scale',15)+'<span>Касса: увеличение оформляется как эмиссия ЦБ, уменьшение — как изъятие. M2: разница распределяется поровну между игроками через кассу Банка. Тождество «Начальный резерв + Эмиссия = Касса + Наличные» сохраняется всегда.</span></div>'
+ +'<div class="divider"></div>'
+ +kv('Начальный резерв + Эмиссия',fmt(idn.left)+' ₽')
+ +kv('Касса + Наличные игроков',fmt(idn.right)+' ₽',idn.ok?'v-green':'v-red')
+ +aiBankBlock()
+ +'</div>';
+ h+='<div class="sec-h">'+icon('sliders',18)+'<h2>Параметры партии</h2><span class="hint">применяются сразу</span></div>';
+ h+='<div class="card anim"'+st(3)+'>'
+ +'<div class="param-grid">'
+ +paramSlider('Ставка ЦБ','cbRate',s.cbRate,1,30,'amber')
+ +paramSlider('Комиссия бартера','feeBarter',s.feeBarter,0,20,'violet')
+ +paramSlider('Комиссия перевода','feeTransfer',s.feeTransfer,0,10,'cyan')
+ +paramSlider('Комиссия аукциона','feeAuction',s.feeAuction,0,10,'')
+ +'</div>'
+ +'<div class="frow" style="margin-top:12px">'
+ +'<div class="field"><label class="lbl">Бонус за круг, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+s.roundBonus+'" data-input="set-roundBonus"></div>'
+ +'<div class="field"><label class="lbl">Грант банкроту, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+s.grant+'" data-input="set-grant"></div></div>'
+ +'<div class="frow">'
+ +'<div class="field"><label class="lbl">Стартовый капитал, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+s.startCapital+'" data-input="set-startCapital"></div>'
+ +'<div class="field"><label class="lbl">Начальный резерв, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+s.bankStart+'" data-input="set-bankStart"></div></div>'
+ +'<button class="btn b-soft-amber b-block" data-action="prices">'+icon('tag',17)+'Стоимость предприятий и филиалов</button>'
+ +'<div class="divider"></div>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+ +'<button class="btn b-soft-blue" style="flex:1" data-action="newgame">'+icon('refresh',16)+'Новая партия</button>'
+ +'<button class="btn b-ghost" style="flex:1" data-action="export">'+icon('download',16)+'Экспорт</button>'
+ +'<button class="btn b-ghost" style="flex:1" data-action="import">'+icon('upload',16)+'Импорт</button>'
+ +'</div></div>';
+ h+='<div class="sec-h">'+icon('users',18)+'<h2>Игроки</h2><span class="hint num">'+state.players.length+' из 6</span></div>';
+ h+='<div class="pgrid">'+state.players.map(function(p,i){
+  var s2=pStats(p);
+  return '<div class="card pcard anim" style="--pc:'+p.color+';animation-delay:'+Math.min(i*55,330)+'ms">'
+  +'<div class="pc-head">'
+  +'<button class="pc-color" data-action="color" data-pid="'+p.id+'" aria-label="Цвет игрока"><i></i></button>'
+  +'<input class="pc-name" type="text" maxlength="16" value="'+esc(p.name)+'" data-input="pname" data-pid="'+p.id+'" aria-label="Имя игрока">'
+  +'<button class="ibtn" data-action="pmove" data-pid="'+p.id+'" data-dir="-1" aria-label="Выше"'+(i===0?' disabled':'')+'>'+icon('arrowup',17)+'</button>'
+  +'<button class="ibtn" data-action="pmove" data-pid="'+p.id+'" data-dir="1" aria-label="Ниже"'+(i===state.players.length-1?' disabled':'')+'>'+icon('arrowdown',17)+'</button>'
+  +'</div>'
+  +'<div class="pc-money" data-action="player" data-pid="'+p.id+'" role="button" tabindex="0">'
+  +'<span class="pc-cash num'+(p.cash<0?' neg':'')+'">'+fmt(p.cash)+' <span class="cur">₽</span></span>'
+  +'<span class="pc-sub"><span>Капитал <b class="num">'+fmt(s2.net)+'</b></span>'
+  +(s2.deps>0?'<span>Вклады <b class="num v-blue">'+fmtS(s2.deps)+'</b></span>':'')
+  +(s2.debts>0?'<span>Долг <b class="num v-red">'+fmtS(s2.debts)+'</b></span>':'')+'</span>'
+  +icon('chevr',17)+'</div>'
+  +'<div class="lap-row">'
+  +'<button class="lap-btn minus" data-action="round-player" data-pid="'+p.id+'" data-dir="-1"'+(p.laps<=0?' disabled':'')+'>'+icon('minus',15)+'1</button>'
+  +'<span class="lap-val">'+icon('repeat',15)+'Круг <b class="num">'+p.laps+'</b></span>'
+  +'<button class="lap-btn plus" data-action="round-player" data-pid="'+p.id+'" data-dir="1">'+icon('plus',15)+'1</button>'
+  +'</div>'
+  +'<div class="pc-actions">'
+  +'<button class="btn b-soft-blue" data-action="transfer" data-pid="'+p.id+'">'+icon('swap',15)+'Перевод</button>'
+  +'<button class="btn b-soft-red" data-action="go-fine" data-pid="'+p.id+'">'+icon('alert',15)+'Штраф</button>'
+  +'</div></div>';
+ }).join('')+'</div>';
+ h+='<button class="btn b-soft-violet b-block anim" style="margin-top:12px" data-action="padd"'+(state.players.length>=6?' disabled':'')+'>'+icon('userplus',17)+'Добавить игрока (капитал '+fmt(s.startCapital)+' ₽ из кассы)</button>';
+ h+='<div class="sec-h">'+icon('history',18)+'<h2>Последние операции</h2><button class="btn b-ghost" style="margin-left:auto;min-height:44px;font-size:12px;padding:0 12px" data-action="go-journal">Журнал</button></div>';
+ h+='<div class="card anim"'+st(6)+'>'+(state.log.length?opListHTML(state.log.slice(0,5),true):'<div class="empty">'+icon('history',26)+'Операций пока не было</div>')+'</div>';
+ return h;
+}
+function fixForms(){
+ var f=ui.forms;
+ if(!playerById(f.dep.player))f.dep.player=state.players[0].id;
+ if(!playerById(f.cr.player))f.cr.player=state.players[0].id;
+ if(!playerById(f.fine.player))f.fine.player=state.players[0].id;
+ f.dep.term=[3,6,12].indexOf(Number(f.dep.term))>=0?Number(f.dep.term):6;
+ f.cr.term=[3,6,12].indexOf(Number(f.cr.term))>=0?Number(f.cr.term):6;
+ f.fine.term=[3,6].indexOf(Number(f.fine.term))>=0?Number(f.fine.term):3;
+}
+function depPreview(){
+ fixForms();
+ var f=ui.forms.dep,p=playerById(f.player);
+ var amount=num(f.amount),rate=clamp(num(f.rate),0,60),ok=amount>0&&amount<=p.cash;
+ var proj=depProjection(amount,rate,f.term);
+ var err=amount<=0?'Укажите сумму вклада':(amount>p.cash?'Недостаточно наличных: у игрока '+fmt(p.cash)+' ₽':'');
+ var rows=proj.rows.slice(0,3).map(function(r){
+  return '<tr><td>Круг '+r.i+'</td><td class="num">+'+fmt(r.intr)+'</td><td class="num">'+fmt(r.bal)+' ₽</td></tr>';}).join('');
+ return {ok:ok,html:kv('Ставка (сложный процент)',rate+'% за круг','v-blue')
+  +kv('Итог через '+f.term+' круг.',fmt(proj.final)+' ₽')
+  +kv('Доход по вкладу','+'+fmt(proj.profit)+' ₽','v-green')
+  +'<table class="mini-table">'+rows+(proj.rows.length>3?'<tr><td>…</td><td></td><td class="num">'+fmt(proj.final)+' ₽</td></tr>':'')+'</table>'
+  +(err?'<div class="note note-red">'+icon('alert',14)+'<span>'+err+'</span></div>':'')};
+}
+function crPreview(){
+ fixForms();
+ var f=ui.forms.cr,amount=num(f.amount),rate=crRate(f.term),ok=amount>=100;
+ var sch=loanSchedule(amount,rate,f.term),emNeed=Math.max(0,amount-state.bank.reserve);
+ return {ok:ok,html:kv('Ставка (фиксируется при выдаче)',rate+'% за круг','v-amber')
+  +kv('Первый платёж за круг',fmt(sch.first)+' ₽','v-red')
+  +kv('Всего процентов за срок',fmt(sch.totalInt)+' ₽','v-red')
+  +kv('Полная выплата',fmt(amount+sch.totalInt)+' ₽')
+  +(emNeed>0?'<div class="note note-warn">'+icon('zap',14)+'<span>Кассы не хватает: Банк эмитирует '+fmt(emNeed)+' ₽</span></div>':'')
+  +(!ok?'<div class="note note-red">'+icon('alert',14)+'<span>Минимальная сумма кредита — 100 ₽</span></div>':'')};
+}
+function renderCredit(){
+ fixForms();
+ var fd=ui.forms.dep,fc=ui.forms.cr,idn=identity(),obl=obligations();
+ var dp=depPreview(),cp=crPreview();
+ var h='<div class="card hero anim">'
+ +'<div class="hero-top"><span class="hero-ic">'+icon('landmark',23)+'</span>'
+ +'<div style="flex:1;min-width:0"><div class="hero-l">Касса Банка</div><div class="hero-v num">'+fmt(state.bank.reserve)+' <span class="cur">₽</span></div></div></div>'
+ +'<div class="hero-chips">'
+ +'<span class="badge '+(state.bank.emitted>0?'bg-amber':'bg-slate')+'">'+icon('zap',11)+'Эмиссия '+fmt(state.bank.emitted)+'</span>'
+ +'<span class="badge bg-blue">'+icon('piggy',11)+'Обязательства '+fmt(obl)+'</span>'
+ +'<span class="badge bg-slate">'+icon('percent',11)+'ЦБ '+state.settings.cbRate+'%</span>'
+ +'<span class="badge bg-green">'+icon('repeat',11)+'Круг '+state.round+'</span>'
+ +'<span class="badge '+(idn.ok?'bg-green':'bg-red')+'">'+icon(idn.ok?'check':'alert',11)+(idn.ok?'Тождество OK':'Расхождение')+'</span>'
+ +'</div>'
+ +'<div class="note note-info">'+icon('info',15)+'<span>Все начисления привязаны к кругам: вклад капитализируется и выплачивается в конце круга игрока, кредит и рассрочка списываются тогда же. Круг меняется на «Сводке» — общий или у конкретного игрока.</span></div></div>';
+ h+='<div class="seg anim"'+st(1,'margin-bottom:12px')+'>'
+ +'<button class="'+(ui.creditView==='dep'?'on':'')+'" data-action="credit-view" data-v="dep">'+icon('piggy',16)+'Новый вклад</button>'
+ +'<button class="'+(ui.creditView==='cr'?'on':'')+'" data-action="credit-view" data-v="cr">'+icon('card',16)+'Новый кредит</button></div>';
+ if(ui.creditView==='dep'){
+  h+='<div class="card anim"'+st(2)+'>'
+  +'<div class="frow"><div class="field"><label class="lbl">Игрок</label><select class="inp" data-input="dep-player">'+playerOptions(fd.player)+'</select></div>'
+  +'<div class="field"><label class="lbl">Срок</label><select class="inp" data-input="dep-term">'
+  +[3,6,12].map(function(t){return '<option value="'+t+'"'+(fd.term===t?' selected':'')+'>'+t+' кругов</option>';}).join('')+'</select></div></div>'
+  +'<div class="frow"><div class="field"><label class="lbl">Сумма, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+fd.amount+'" data-input="dep-amount"></div>'
+  +'<div class="field"><label class="lbl">Ставка, % / круг</label><input class="inp num" id="depRateInp" type="number" min="0" max="60" inputmode="numeric" value="'+fd.rate+'" data-input="dep-rate"></div></div>'
+  +'<div class="filters" style="margin:0 0 10px">'+[5000,10000,20000,50000].map(function(v){return '<button class="chip" data-action="dep-preset" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>'
+  +'<div class="preview" id="depPrev">'+dp.html+'</div>'
+  +'<button class="btn b-primary b-block" id="depBtn" data-action="dep-create"'+(dp.ok?'':' disabled')+'>'+icon('piggy',17)+'Открыть вклад</button>'
+  +'<div class="hint" style="margin-top:8px">Досрочное закрытие: тело возвращается, накопленные проценты сгорают. По истечении срока — автовыплата из Банка (с эмиссией при нехватке).</div></div>';
+ }else{
+  h+='<div class="card anim"'+st(2)+'>'
+  +'<div class="frow"><div class="field"><label class="lbl">Игрок</label><select class="inp" data-input="cr-player">'+playerOptions(fc.player)+'</select></div>'
+  +'<div class="field"><label class="lbl">Срок</label><select class="inp" data-input="cr-term">'
+  +[3,6,12].map(function(t){return '<option value="'+t+'"'+(fc.term===t?' selected':'')+'>'+t+' кругов</option>';}).join('')+'</select></div></div>'
+  +'<div class="field"><label class="lbl">Сумма, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+fc.amount+'" data-input="cr-amount"></div>'
+  +'<div class="filters" style="margin:0 0 10px">'+[5000,10000,20000,50000].map(function(v){return '<button class="chip" data-action="cr-preset" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>'
+  +'<div class="preview" id="crPrev">'+cp.html+'</div>'
+  +'<button class="btn b-primary b-block" id="crBtn" data-action="cr-create"'+(cp.ok?'':' disabled')+'>'+icon('card',17)+'Выдать кредит из кассы</button>'
+  +'<div class="hint" style="margin-top:8px">Платёж за круг = равная часть тела + проценты на остаток. Рассрочки штрафов — во вкладке «Штрафы».</div></div>';
+ }
+ var deps=[];state.players.forEach(function(p){p.deposits.forEach(function(d){deps.push({p:p,d:d});});});
+ h+='<div class="sec-h">'+icon('coins',18)+'<h2>Активные вклады</h2><span class="hint num">'+deps.length+' шт · '+fmt(obl)+' ₽</span></div>';
+ h+='<div class="card anim"'+st(3)+'>';
+ h+=deps.length?deps.map(function(x){
+  var d=x.d,done=d.term-d.roundsLeft;
+  return '<div class="fin-item"><div class="fi-top">'+pchip(x.p)+'<span class="badge bg-blue num">'+d.rate+'% / круг</span>'
+  +'<span class="badge bg-slate num">осталось '+d.roundsLeft+'</span></div>'
+  +'<div class="fi-grid"><span>Тело <b class="num">'+fmt(d.principal)+'</b></span><span>Накоплено % <b class="num v-green">+'+fmt(d.accrued)+'</b></span><span>Баланс <b class="num">'+fmt(d.balance)+'</b></span></div>'
+  +'<div class="progress"><i style="width:'+Math.round(done/d.term*100)+'%"></i></div>'
+  +'<button class="btn b-soft-red b-block" data-action="dep-close" data-pid="'+x.p.id+'" data-did="'+d.id+'">'+icon('x',15)+'Закрыть досрочно · вернётся '+fmt(d.principal)+'</button></div>';
+ }).join(''):'<div class="empty">'+icon('piggy',26)+'Активных вкладов нет</div>';
+ h+='</div>';
+ var credits=[];state.players.forEach(function(p){p.loans.forEach(function(l){if(l.type==='credit')credits.push({p:p,l:l});});});
+ var crSum=credits.reduce(function(s,x){return s+x.l.remaining;},0);
+ h+='<div class="sec-h">'+icon('card',18)+'<h2>Кредиты</h2><span class="hint num">'+credits.length+' шт · '+fmt(crSum)+' ₽</span></div>';
+ h+='<div class="card anim"'+st(4)+'>';
+ h+=credits.length?credits.map(function(x){
+  var l=x.l,pay=loanPayment(l),done=l.term-l.roundsLeft;
+  return '<div class="fin-item"><div class="fi-top">'+pchip(x.p)+'<span class="badge bg-amber num">'+l.rate+'% зафикс.</span>'
+  +'<span class="badge bg-slate num">осталось '+l.roundsLeft+' из '+l.term+'</span></div>'
+  +'<div class="fi-grid"><span>Остаток <b class="num v-red">'+fmt(l.remaining)+'</b></span><span>След. платёж <b class="num">'+fmt(pay.total)+'</b></span><span>из них % <b class="num">'+fmt(pay.intr)+'</b></span></div>'
+  +'<div class="progress pg-amber"><i style="width:'+Math.round(done/l.term*100)+'%"></i></div>'
+  +'<button class="btn b-soft-green b-block" data-action="loan-repay" data-pid="'+x.p.id+'" data-lid="'+l.id+'">'+icon('check',15)+'Погасить досрочно · '+fmt(l.remaining)+' ₽</button></div>';
+ }).join(''):'<div class="empty">'+icon('shield',26)+'Кредитов нет — чистые балансы</div>';
+ h+='</div>';
+ return h;
+}
+function filteredAssets(){
+ var f=ui.filters;
+ var list=state.assets.filter(function(a){
+  if(f.sector!=='all'&&a.sector!==Number(f.sector))return false;
+  if(f.owner==='free'&&a.owner)return false;
+  if(f.owner!=='all'&&f.owner!=='free'&&a.owner!==f.owner)return false;
+  if(f.view==='free'&&a.owner)return false;
+  if(f.view==='mono'&&!(a.owner&&ownsSector(a.owner,a.sector)))return false;
+  if(f.view==='built'&&!(a.branches>0||a.concern))return false;
+  if(f.q&&(a.name+' '+a.type).toLowerCase().indexOf(f.q.toLowerCase())<0)return false;
+  return true;
+ });
+ var sort=f.sort;
+ list.sort(function(a,b){
+  if(sort==='priceUp')return a.price-b.price;
+  if(sort==='priceDown')return b.price-a.price;
+  if(sort==='rent')return rentFor(b).amount-rentFor(a).amount;
+  if(sort==='name')return a.name.localeCompare(b.name,'ru');
+  return a.sector-b.sector||a.price-b.price;
+ });
+ return list;
+}
+function assetCardsHTML(){
+ var list=filteredAssets();
+ if(!list.length)return '<div class="card"><div class="empty">'+icon('search',26)+'Ничего не найдено<button class="btn b-soft-blue" data-action="filter-reset">Сбросить фильтры</button></div></div>';
+ return list.map(function(a,i){
+  var g=GROUPS[a.sector],r=rentFor(a),owner=a.owner?playerById(a.owner):null;
+  var rents=a.rents.map(function(v,li){
+   var dbl=(li===0&&r.doubled);
+   return '<div class="bc-r'+(a.owner&&r.level===li?' on':'')+'"><span>'+LEVELS[li]+'</span><b class="num">'+fmt(dbl?v*2:v)+(dbl?' ×2':'')+'</b></div>';
+  }).join('');
+  var dots='<span class="bdots">'+[0,1,2].map(function(b){return '<span class="bd'+(a.branches>b?' on':'')+'"></span>';}).join('')
+   +(a.concern?'<span class="astar">'+icon('star',13)+'</span>':'')+'</span>';
+  var actions;
+  if(!a.owner){
+   actions='<button class="btn b-primary" data-action="buy" data-aid="'+a.id+'">'+icon('wallet',15)+'Купить '+fmt(a.price)+'</button>'
+   +'<button class="btn b-ghost" data-action="auction" data-aid="'+a.id+'">'+icon('gavel',15)+'Аукцион</button>';
+  }else{
+   var up;
+   if(a.concern)up='<button class="btn b-soft-amber" disabled>'+icon('star',15)+'Предприятия</button>';
+   else if(a.branches>=3)up='<button class="btn b-soft-amber" data-action="concern" data-aid="'+a.id+'">'+icon('star',15)+'Предпр. '+fmt(a.enterpriseCost)+'</button>';
+   else up='<button class="btn b-soft-green" data-action="branch" data-aid="'+a.id+'">'+icon('building',15)+'Филиал '+fmt(a.branchCost)+'</button>';
+   actions='<button class="btn b-soft-blue" data-action="rent" data-aid="'+a.id+'">'+icon('banknote',15)+'Аренда '+fmt(r.amount)+'</button>'+up;
+  }
+  return '<div class="bcard anim'+(ui.filters.dense?' dense':'')+'" style="--band:'+g.band+';--tint:'+g.tint+';animation-delay:'+Math.min((i%8)*40,320)+'ms" data-action="asset" data-aid="'+a.id+'" role="button" tabindex="0">'
+  +'<div class="bc-head"><div class="bc-type">'+esc(a.type)+'</div><div class="bc-name">'+esc(a.name)+'</div>'
+  +(r.doubled?'<span class="bc-flag mono-badge">'+icon('crown',10)+'×2</span>':'')+'</div>'
+  +'<div class="bc-price num">'+fmt(a.price)+'</div>'
+  +'<div class="bc-body">'
+  +'<div class="bc-cap">плата за наем</div><div class="bc-rents">'+rents+'</div>'
+  +'<div class="bc-mono">Если играющий владеет всеми участками одного цвета, плата за наем — удваивается</div>'
+  +'<div class="bc-cost"><span>1 филиал / 1 предприятия</span><b class="num">'+fmt(a.branchCost)+' / '+fmt(a.enterpriseCost)+'</b></div>'
+  +'<div class="bc-own">'+(owner?pchip(owner):'<span class="badge bg-slate">Свободно · у Банка</span>')+dots
+  +'<span class="badge '+(r.doubled?'bg-amber':'bg-slate')+'" style="margin-left:auto">'+icon('banknote',10)+(a.owner?fmt(r.amount):'—')+'</span></div>'
+  +'<div class="bc-actions">'+actions+'</div></div></div>';
+ }).join('');
+}
+function renderAssets(){
+ var f=ui.filters,free=state.assets.filter(function(a){return !a.owner;}).length;
+ var h='<div class="sec-h" style="margin-top:2px">'+icon('factory',18)+'<h2>Аренда и активы</h2><span class="hint num">'+free+' свободно из 24</span></div>';
+ h+='<div class="assets-head anim"><button class="btn b-soft-amber" data-action="prices">'+icon('tag',16)+'Стоимость</button>'
+ +'<button class="btn b-soft-blue" data-action="auction">'+icon('gavel',16)+'Аукцион</button>'
+ +'<button class="btn b-soft-violet" data-action="barter">'+icon('swap',16)+'Бартер</button></div>';
+ h+='<div class="search-wrap anim"'+st(1)+'>'+icon('search',17)+'<input class="inp" type="text" placeholder="Поиск предприятия…" value="'+esc(f.q)+'" data-input="search" aria-label="Поиск предприятия"></div>';
+ h+='<div class="filters anim"'+st(2)+'>'
+ +[['all','Все'],['free','Свободные'],['mono','Монополии'],['built','С филиалами']].map(function(v){
+   return '<button class="chip'+(f.view===v[0]?' on':'')+'" data-action="asset-view" data-v="'+v[0]+'">'+(v[0]==='mono'?icon('crown',12):'')+v[1]+'</button>';}).join('')
+ +'<button class="chip'+(f.dense?' on':'')+'" data-action="dense">'+icon('list',13)+'Компакт</button></div>';
+ h+='<div class="filters anim"'+st(2)+'><button class="chip'+(f.sector==='all'?' on':'')+'" data-action="filter-sector" data-sector="all">'+icon('filter',13)+'Все цвета</button>'
+ +GROUPS.map(function(g,i){
+   var owned=state.assets.filter(function(a){return a.sector===i&&a.owner;}).length;
+   return '<button class="chip'+(String(f.sector)===String(i)?' on':'')+'" data-action="filter-sector" data-sector="'+i+'"><span class="cdot" style="background:'+g.band+'"></span>'+g.short+' <span class="num">'+owned+'/3</span></button>';
+ }).join('')+'</div>';
+ h+='<div class="frow anim"'+st(3)+'><div class="field"><label class="lbl">Владелец</label><select class="inp" data-input="owner">'
+ +'<option value="all"'+(f.owner==='all'?' selected':'')+'>Все владельцы</option>'
+ +'<option value="free"'+(f.owner==='free'?' selected':'')+'>Свободные (у Банка)</option>'
+ +state.players.map(function(p){return '<option value="'+p.id+'"'+(f.owner===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</select></div>'
+ +'<div class="field"><label class="lbl">Сортировка</label><select class="inp" data-input="sort">'
+ +[['sector','По цветам доски'],['priceUp','Цена ↑'],['priceDown','Цена ↓'],['rent','Аренда ↓'],['name','По названию']].map(function(o){
+   return '<option value="'+o[0]+'"'+(f.sort===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div></div>';
+ h+='<div id="assetList" style="margin-top:12px">'+assetCardsHTML()+'</div>';
+ return h;
+}
+function finePreview(){
+ fixForms();
+ var f=ui.forms.fine,p=playerById(f.player),amt=num(f.amount),ok=amt>0;
+ if(f.mode==='now'){
+  var after=p.cash-amt;
+  return {ok:ok,html:kv('Списание сразу','−'+fmt(amt)+' ₽','v-red')+kv('Наличные после',fmt(after)+' ₽',after<0?'v-red':'')
+   +(after<0?'<div class="note note-warn">'+icon('alert',14)+'<span>Наличные уйдут в минус — кассовый разрыв. Рассмотрите рассрочку.</span></div>':'')
+   +(!ok?'<div class="note note-red">'+icon('alert',14)+'<span>Укажите сумму штрафа</span></div>':'')};
+ }
+ var rate=fineRate(),sch=loanSchedule(amt,rate,f.term);
+ return {ok:ok,html:kv('Ставка рассрочки (фиксируется)',rate+'% за круг','v-amber')
+  +kv('Платёж за 1-й круг',fmt(sch.first)+' ₽','v-red')
+  +kv('Всего к выплате',fmt(amt+sch.totalInt)+' ₽')
+  +'<div class="hint" style="margin-top:4px">Списание в конце каждого круга игрока, деньги поступают в кассу Банка.</div>'
+  +(!ok?'<div class="note note-red">'+icon('alert',14)+'<span>Укажите сумму штрафа</span></div>':'')};
+}
+function journalHTML(){
+ var j=ui.journal;
+ var items=state.log.filter(function(o){
+  if(j.kind!=='all'&&o.kind!==j.kind)return false;
+  if(j.q&&o.text.toLowerCase().indexOf(j.q.toLowerCase())<0)return false;
+  return true;
+ });
+ if(!items.length)return '<div class="empty">'+icon('search',26)+'Записей не найдено</div>';
+ return opListHTML(items.slice(0,80),false);
+}
+function undoHTML(){
+ if(!undoStack.length)return '<div class="empty">'+icon('undo',26)+'Пока нечего отменять<div class="hint">Каждое действие сохраняется в стек отмены</div></div>';
+ return undoStack.slice().reverse().map(function(u,i){
+  return '<div class="hist-item"><span class="hist-n num">'+(i+1)+'</span>'
+  +'<div class="hist-t"><div class="hist-l">'+esc(u.label)+'</div><div class="hist-time num">'+timeStr(u.time)+'</div></div>'
+  +'<button class="btn b-soft-blue" data-action="rollback" data-steps="'+(i+1)+'">'+icon('undo',13)+(i===0?'Отменить':'Сюда ('+(i+1)+')')+'</button></div>';
+ }).join('');
+}
+function roundsHTML(){
+ if(!state.rounds.length)return '<div class="empty">'+icon('repeat',26)+'Круги ещё не проводились</div>';
+ return state.rounds.slice().reverse().map(function(e,i){
+  var names=e.parts.map(function(pt){var p=playerById(pt.pid);return p?p.name:'—';}).join(', ');
+  return '<div class="hist-item"><span class="hist-n num">'+(e.scope==='all'?e.round:'И')+'</span>'
+  +'<div class="hist-t"><div class="hist-l">'+(e.scope==='all'?'Общий круг '+e.round:'Круг игрока')+'</div>'
+  +'<div class="hist-time">'+esc(names)+' · '+timeStr(e.t)+'</div></div>'
+  +'<span class="badge '+(e.scope==='all'?'bg-green':'bg-blue')+'">'+e.parts.length+' игр.</span></div>';
+ }).join('');
+}
+function renderFines(){
+ fixForms();
+ var f=ui.forms.fine,fp=finePreview();
+ var plans=[];state.players.forEach(function(p){p.loans.forEach(function(l){if(l.type==='fine')plans.push({p:p,l:l});});});
+ var planSum=plans.reduce(function(s,x){return s+x.l.remaining;},0);
+ var h='<div class="sec-h" style="margin-top:2px">'+icon('receipt',18)+'<h2>Штрафы и журнал</h2><span class="hint num">'+state.log.length+' записей</span></div>';
+ h+='<div class="card anim"'+st(1)+'>'
+ +'<div class="frow"><div class="field"><label class="lbl">Игрок</label><select class="inp" data-input="fine-player">'+playerOptions(f.player)+'</select></div>'
+ +'<div class="field"><label class="lbl">Сумма, ₽</label><input class="inp num" id="fineAmt" type="number" min="0" inputmode="numeric" value="'+f.amount+'" data-input="fine-amount"></div></div>'
+ +'<div class="filters" style="margin:0 0 10px">'+[500,1000,2000,5000,10000].map(function(v){return '<button class="chip" data-action="fine-preset" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>'
+ +'<div class="seg" style="margin-bottom:12px">'
+ +'<button class="'+(f.mode==='now'?'on':'')+'" data-action="fine-mode" data-mode="now">'+icon('banknote',15)+'Оплатить сразу</button>'
+ +'<button class="'+(f.mode==='plan'?'on':'')+'" data-action="fine-mode" data-mode="plan">'+icon('card',15)+'Рассрочка</button></div>';
+ if(f.mode==='plan'){
+  h+='<div class="field"><label class="lbl">Срок рассрочки</label><select class="inp" data-input="fine-term">'
+  +[3,6].map(function(t){return '<option value="'+t+'"'+(f.term===t?' selected':'')+'>'+t+' круга</option>';}).join('')+'</select></div>';
+ }
+ h+='<div class="preview" id="finePrev">'+fp.html+'</div>'
+ +'<button class="btn b-danger b-block" id="fineBtn" data-action="fine-apply"'+(fp.ok?'':' disabled')+'>'+icon('alert',17)+(f.mode==='now'?'Списать штраф в кассу Банка':'Оформить рассрочку')+'</button></div>';
+ h+='<div class="sec-h">'+icon('card',18)+'<h2>Рассрочки штрафов</h2><span class="hint num">'+plans.length+' шт · '+fmt(planSum)+' ₽</span></div>';
+ h+='<div class="card anim"'+st(2)+'>';
+ h+=plans.length?plans.map(function(x){
+  var l=x.l,pay=loanPayment(l),done=l.term-l.roundsLeft;
+  return '<div class="fin-item"><div class="fi-top">'+pchip(x.p)+'<span class="badge bg-red num">'+l.rate+'% зафикс.</span>'
+  +'<span class="badge bg-slate num">осталось '+l.roundsLeft+' из '+l.term+'</span></div>'
+  +'<div class="fi-grid"><span>Остаток <b class="num v-red">'+fmt(l.remaining)+'</b></span><span>След. платёж <b class="num">'+fmt(pay.total)+'</b></span><span>из них % <b class="num">'+fmt(pay.intr)+'</b></span></div>'
+  +'<div class="progress pg-red"><i style="width:'+Math.round(done/l.term*100)+'%"></i></div>'
+  +'<button class="btn b-soft-green b-block" data-action="loan-repay" data-pid="'+x.p.id+'" data-lid="'+l.id+'">'+icon('check',15)+'Закрыть рассрочку · '+fmt(l.remaining)+' ₽</button></div>';
+ }).join(''):'<div class="empty">'+icon('shield',26)+'Активных рассрочек нет</div>';
+ h+='</div>';
+ h+='<div class="seg anim"'+st(3,'margin:16px 0 10px')+'>'
+ +'<button class="'+(ui.journalView==='log'?'on':'')+'" data-action="journal-view" data-v="log">'+icon('history',15)+'Журнал</button>'
+ +'<button class="'+(ui.journalView==='undo'?'on':'')+'" data-action="journal-view" data-v="undo">'+icon('undo',15)+'Отмена ('+undoStack.length+')</button>'
+ +'<button class="'+(ui.journalView==='rounds'?'on':'')+'" data-action="journal-view" data-v="rounds">'+icon('repeat',15)+'Круги</button></div>';
+ if(ui.journalView==='log'){
+  h+='<div class="search-wrap anim"'+st(4)+'>'+icon('search',17)+'<input class="inp" type="text" placeholder="Поиск по журналу…" value="'+esc(ui.journal.q)+'" data-input="jsearch" aria-label="Поиск по журналу"></div>';
+  h+='<div class="filters anim"'+st(4)+'>'+[['all','Все'],['green','Доходы'],['red','Расходы'],['amber','Эмиссия и долги'],['blue','Прочее'],['violet','Обмены']].map(function(k){
+   return '<button class="chip'+(ui.journal.kind===k[0]?' on':'')+'" data-action="jkind" data-v="'+k[0]+'">'+k[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="card anim"'+st(5)+'><div id="journalList">'+journalHTML()+'</div></div>';
+ }else if(ui.journalView==='undo'){
+  h+='<div class="note note-info anim"'+st(4,'margin-top:0')+'>'+icon('info',15)+'<span>Хранится до 20 последних действий. «Сюда (N)» откатывает N действий подряд и возвращает партию точно в то состояние.</span></div>';
+  h+='<div class="card anim"'+st(5)+'>'+undoHTML()+'</div>';
+ }else{
+  h+='<div class="note note-info anim"'+st(4,'margin-top:0')+'>'+icon('repeat',15)+'<span>История проведённых кругов. Откат общего круга выполняется кнопкой «−1 круг» на «Сводке», круга игрока — кнопкой «−1» на его карточке.</span></div>';
+  h+='<div class="card anim"'+st(5)+'>'+roundsHTML()+'</div>';
+ }
+ return h;
+}
+/* ПРАВКА 2: подпись в центре диаграммы — ВСЕГО, а не M2 */
+function donutSVG(parts){
+ var total=parts.reduce(function(s,p){return s+Math.max(0,p.value);},0);
+ var R=42,C=2*Math.PI*R,off=0,segs='';
+ if(total<=0)segs='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#E2E8F0" stroke-width="14"/>';
+ else parts.forEach(function(p){
+  var v=Math.max(0,p.value);if(v<=0)return;var len=v/total*C;
+  segs+='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+p.color+'" stroke-width="14" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"/>';
+  off+=len;});
+ return '<svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Структура денег партии">'+segs
+ +'<text x="60" y="56" text-anchor="middle" class="dn-t">ВСЕГО</text><text x="60" y="72" text-anchor="middle" class="dn-v">'+fmtS(total)+'</text></svg>';
+}
+function sparkSVG(vals,color){
+ var w=260,hh=54,p=6,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),rng=(max-min)||1;
+ var pts=vals.map(function(v,i){
+  return (p+i*(w-2*p)/Math.max(1,vals.length-1)).toFixed(1)+','+(hh-p-(v-min)/rng*(hh-p*2)).toFixed(1);});
+ var last=pts[pts.length-1].split(',');
+ return '<svg viewBox="0 0 '+w+' '+hh+'" class="spark" preserveAspectRatio="none" role="img" aria-label="Динамика резерва Банка">'
+ +'<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+ +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="'+color+'"/></svg>';
+}
+function simulate(horizon){
+ var reserve=state.bank.reserve,emit=0,bonus=state.settings.roundBonus;
+ function vpay(a){a=Math.round(a);if(a<=0)return;if(reserve<a){emit+=a-reserve;reserve=a;}reserve-=a;}
+ var sims=state.players.map(function(p){var s2=pStats(p);
+  return {p:p,cash:p.cash,minCash:p.cash,deposits:deep(p.deposits),loans:deep(p.loans),depIncome:0,debtPaid:0,startNet:s2.net,assets:s2.assets};});
+ var timeline=[reserve];
+ for(var r=0;r<horizon;r++){
+  sims.forEach(function(s){
+   vpay(bonus);s.cash+=bonus;
+   s.deposits.slice().forEach(function(d){
+    var i=Math.round(d.balance*d.rate/100);d.balance+=i;d.roundsLeft--;
+    if(d.roundsLeft<=0){vpay(d.balance);s.cash+=d.balance;s.depIncome+=d.balance;s.deposits=s.deposits.filter(function(x){return x.id!==d.id;});}});
+   s.loans.slice().forEach(function(l){
+    var pay=loanPayment(l);s.cash-=pay.total;reserve+=pay.total;s.debtPaid+=pay.total;
+    l.remaining-=pay.pp;l.roundsLeft--;
+    if(l.remaining<=0||l.roundsLeft<=0)s.loans=s.loans.filter(function(x){return x.id!==l.id;});});
+   s.minCash=Math.min(s.minCash,s.cash);
+  });
+  timeline.push(reserve);
+ }
+ var results=sims.map(function(s){
+  var endDeps=s.deposits.reduce(function(x,d){return x+d.balance;},0);
+  var endDebt=s.loans.reduce(function(x,l){return x+l.remaining;},0);
+  var endNet=s.cash+s.assets+endDeps-endDebt,status='growth';
+  if(s.minCash<0)status='risk';
+  else if(endDebt>0&&(endDebt/Math.max(1,endNet)>0.5||s.debtPaid>bonus*horizon*0.6))status='debt';
+  return {p:s.p,endCash:s.cash,minCash:s.minCash,depIncome:s.depIncome,debtPaid:s.debtPaid,endDebt:endDebt,delta:endNet-s.startNet,status:status};
+ });
+ var maturing=0;
+ state.players.forEach(function(p){p.deposits.forEach(function(d){if(d.roundsLeft<=horizon)maturing+=depProjection(d.balance,d.rate,d.roundsLeft).final;});});
+ return {results:results,bank:{endReserve:reserve,emit:emit,timeline:timeline,maturing:maturing}};
+}
+function renderForecast(){
+ var idn=identity(),m2=m2Total(),obl=obligations(),av=assetsTotal(),hzn=ui.horizon;
+ var metrics=[
+  {l:'Начальный резерв',v:state.settings.bankStart,ic:'landmark',css:'background:#F1F5F9;color:#475569'},
+  {l:'Эмиссия ЦБ',v:state.bank.emitted,ic:'zap',css:'background:var(--amber-soft);color:var(--amber-d)'},
+  {l:'Текущий резерв',v:state.bank.reserve,ic:'wallet',css:'background:var(--blue-soft);color:var(--blue-d)'},
+  {l:'Денежная масса M2',v:m2,ic:'coins',css:'background:var(--green-soft);color:var(--green-d)'},
+  {l:'Стоимость активов',v:av,ic:'factory',css:'background:var(--violet-soft);color:var(--violet-d)'},
+  {l:'Обязательства по вкладам',v:obl,ic:'piggy',css:'background:var(--cyan-soft);color:var(--cyan-d)'},
+  {l:'Круг партии',v:state.round,ic:'repeat',css:'background:#F6F6DA;color:var(--olive)'},
+  {l:'Сумма кругов игроков',v:lapsTotal(),ic:'users',css:'background:#FDEBD2;color:var(--peach)'}
+ ];
+ var h='<div class="sec-h" style="margin-top:2px">'+icon('chart',18)+'<h2>Текущее состояние</h2>'
+ +'<button class="ibtn" style="margin-left:auto" data-action="refresh" aria-label="Обновить">'+icon('refresh',17)+'</button></div>';
+ h+='<div class="macro-grid">'+metrics.map(function(m,i){
+  return '<div class="metric anim"'+st(i)+'><span class="m-ic" style="'+m.css+'">'+icon(m.ic,16)+'</span><div class="m-l">'+m.l+'</div><div class="m-v num">'+fmt(m.v)+'</div></div>';
+ }).join('')+'</div>';
+ h+='<div class="card identity anim"'+st(6,'margin-top:12px')+'><span class="op-ic '+(idn.ok?'oi-green':'oi-red')+'">'+icon('scale',16)+'</span>'
+ +'<div class="formula">Начальный резерв + Эмиссия = Резерв + Наличные игроков<br><b class="num">'+fmt(idn.left)+' = '+fmt(idn.right)+'</b></div>'
+ +'<span class="badge '+(idn.ok?'bg-green':'bg-red')+'">'+icon(idn.ok?'circlecheck':'alert',12)+(idn.ok?'Тождество выполняется':'Нарушен баланс')+'</span></div>';
+ var parts=[{label:'Резерв Банка',value:state.bank.reserve,color:'#94A3B8'}];
+ state.players.forEach(function(p){parts.push({label:p.name,value:p.cash+p.deposits.reduce(function(s,d){return s+d.balance;},0),color:p.color});});
+ h+='<div class="sec-h">'+icon('coins',18)+'<h2>Структура денежной массы</h2></div>';
+ h+='<div class="card anim"'+st(7)+'><div class="donut-wrap">'+donutSVG(parts)
+ +'<div class="legend">'+parts.map(function(p){
+  return '<div class="lg-item"><i style="background:'+p.color+'"></i><span>'+esc(p.label)+'</span><b class="num">'+fmtS(p.value)+'</b></div>';}).join('')+'</div></div>'
+ +'<div class="hint" style="margin-top:8px">В центре — ВСЕГО: резерв Банка + наличные и вклады игроков. M2 (только деньги игроков) = '+fmt(m2)+' ₽.</div></div>';
+ var stats=state.players.map(function(p){return {p:p,s:pStats(p)};});
+ var maxNet=Math.max.apply(null,stats.map(function(x){return Math.abs(x.s.net);}).concat([1]));
+ h+='<div class="sec-h">'+icon('trend',18)+'<h2>Чистый капитал</h2></div>';
+ h+='<div class="card anim"'+st(8)+'>'+stats.map(function(x){
+  var w=Math.max(2,Math.round(Math.abs(x.s.net)/maxNet*100));
+  return '<div class="bar-row"><div class="bar-top">'+pchip(x.p)+'<b class="num'+(x.s.net<0?' v-red':'')+'">'+fmt(x.s.net)+' ₽</b></div>'
+  +'<div class="bar-track"><div class="bar-fill" style="width:'+w+'%;background:'+(x.s.net<0?'var(--red)':x.p.color)+'"></div></div></div>';
+ }).join('')+'</div>';
+ h+='<div class="sec-h">'+icon('users',18)+'<h2>Бюджет игроков</h2><span class="hint">обновляется автоматически</span></div>';
+ h+=stats.map(function(x,i){
+  var p=x.p,s2=x.s;
+  var share=m2>0?clamp((p.cash+s2.deps)/m2*100,0,100):0;
+  return '<div class="card anim" style="border-left:4px solid '+p.color+';animation-delay:'+Math.min(i*45,300)+'ms">'
+  +'<div class="budget-head"><span style="width:14px;height:14px;border-radius:5px;background:'+p.color+'"></span><b style="flex:1">'+esc(p.name)+'</b><span class="badge bg-slate num">Круг '+p.laps+'</span></div>'
+  +kv('Наличные',fmt(p.cash)+' ₽',p.cash<0?'v-red':'')
+  +kv('Активы (предприятия)',fmt(s2.assets)+' ₽','v-violet')
+  +kv('Вклады (тело + проценты)',fmt(s2.deps)+' ₽','v-blue')
+  +kv('Долги (кредиты + штрафы)','−'+fmt(s2.debts)+' ₽',s2.debts>0?'v-red':'')
+  +'<div class="divider"></div>'+kv('<b>Чистый капитал</b>','<b>'+fmt(s2.net)+' ₽</b>',s2.net<0?'v-red':'v-green')
+  +'<div class="kv"><span class="k">Доля в M2</span><span class="share-track"><span class="share-fill" style="width:'+share.toFixed(1)+'%;background:'+p.color+'"></span></span><span class="v num">'+share.toFixed(1)+'%</span></div></div>';
+ }).join('');
+ var sim=simulate(hzn),b=sim.bank,needEmit=b.emit>0;
+ var SL={growth:{t:'Устойчивый рост',ic:'trend'},debt:{t:'Высокая долговая нагрузка',ic:'alert'},risk:{t:'Риск кассового разрыва',ic:'down'}};
+ h+='<div class="sec-h">'+icon('trend',18)+'<h2>Прогноз</h2><span class="hint">от текущего круга '+state.round+'</span></div>';
+ h+='<div class="seg anim">'+[1,3,5].map(function(n){
+  return '<button class="'+(hzn===n?'on':'')+'" data-action="horizon" data-h="'+n+'">'+n+' '+(n===1?'круг':(n<5?'круга':'кругов'))+'</button>';}).join('')+'</div>';
+ h+='<div class="card anim"'+st(1,'margin-top:12px;border-left:4px solid '+(needEmit?'var(--amber)':'var(--green)'))+'>'
+ +'<div class="fc-head"><span class="op-ic oi-blue">'+icon('landmark',16)+'</span><b style="flex:1">Ликвидность Банка</b>'
+ +'<span class="status-pill" style="background:'+(needEmit?'var(--amber-soft)':'var(--green-soft)')+';color:'+(needEmit?'var(--amber-d)':'var(--green-d)')+';border:1px solid '+(needEmit?'var(--amber-line)':'var(--green-line)')+'">'
+ +icon(needEmit?'zap':'shield',12)+(needEmit?'Потребуется эмиссия':'Эмиссия не потребуется')+'</span></div>'
+ +kv('Резерв сейчас',fmt(state.bank.reserve)+' ₽')
+ +kv('Резерв через '+hzn+' круг.',fmt(b.endReserve)+' ₽',b.endReserve<0?'v-red':'v-blue')
+ +kv('Выплаты по вкладам за период',fmt(b.maturing)+' ₽','v-cyan')
+ +kv('Прогноз эмиссии ЦБ',needEmit?('≈ '+fmt(b.emit)+' ₽'):'0 ₽',needEmit?'v-amber':'v-green')
+ +sparkSVG(b.timeline,needEmit?'#F59E0B':'#10B981')
+ +'<div class="hint">Точки — резерв Банка после каждого круга с учётом бонусов, выплат вкладов и платежей по долгам.</div>'
+ +aiBankBlock()+'</div>';
+ h+='<div class="sec-h">'+icon('users',18)+'<h2>Игроки через '+hzn+' круг.</h2></div>';
+ h+=sim.results.map(function(r,i){
+  var s=SL[r.status];
+  return '<div class="card fc-card s-'+r.status+' anim"'+st(2+i)+'>'
+  +'<div class="fc-head">'+pchip(r.p)+'<span style="flex:1"></span><span class="status-pill">'+icon(s.ic,12)+s.t+'</span></div>'
+  +kv('Наличные: сейчас → прогноз',fmt(r.p.cash)+' → '+fmt(r.endCash)+' ₽',r.endCash<0?'v-red':'')
+  +kv('Минимум наличных за период',fmt(r.minCash)+' ₽',r.minCash<0?'v-red':'v-green')
+  +kv('Выплаты по вкладам','+'+fmt(r.depIncome)+' ₽',r.depIncome>0?'v-green':'')
+  +kv('Платежи по долгам','−'+fmt(r.debtPaid)+' ₽',r.debtPaid>0?'v-red':'')
+  +kv('Остаток долга',fmt(r.endDebt)+' ₽',r.endDebt>0?'v-amber':'')
+  +kv('Изменение капитала',(r.delta>=0?'+':'')+fmt(r.delta)+' ₽',r.delta>=0?'v-green':'v-red')+aiPlayerNote(r.p)+'</div>';
+ }).join('');
+ h+='<div class="disclaimer">'+icon('info',14)+'<span>Модель учитывает бонусы за круг, капитализацию и выплаты вкладов, плановые платежи по кредитам и рассрочкам. Аренда, покупки, штрафы и аукционы не моделируются — это решения игроков.</span></div>';
+ return h;
+}
+function openModal(type,data){M=Object.assign({type:type},data||{});renderModal();}
+function closeModal(){M=null;$('#modalRoot').innerHTML='';}
+function openConfirm(o){openModal('confirm',o);}
+function priceDraft(){
+ return state.assets.map(function(a){
+  return {id:a.id,sector:a.sector,type:a.type,name:a.name,price:a.price,branchCost:a.branchCost,enterpriseCost:a.enterpriseCost,rents:a.rents.slice()};});
+}
+function trCalc(){
+ var from=playerById(M.pid),to=playerById(M.to);
+ var amt=num(M.amount),feePct=clamp(num(M.fee),0,10),fee=Math.round(amt*feePct/100);
+ var ok=!!from&&!!to&&from.id!==to.id&&amt>0&&(amt+fee)<=from.cash;
+ var err=amt<=0?'Укажите сумму перевода':((amt+fee)>from.cash?'Недостаточно наличных с учётом комиссии':'');
+ return {from:from,to:to,amt:amt,fee:fee,ok:ok,err:err};
+}
+function trPrevHTML(){
+ var c=trCalc();
+ return kv('Комиссия Банка',fmt(c.fee)+' ₽',c.fee>0?'v-amber':'')
+ +kv('Списание у отправителя',fmt(c.amt+c.fee)+' ₽','v-red')
+ +kv('Зачисление получателю',fmt(c.amt)+' ₽','v-green')
+ +kv('Остаток отправителя',fmt(c.from.cash-c.amt-c.fee)+' ₽',c.from.cash-c.amt-c.fee<0?'v-red':'')
+ +(c.err?'<div class="note note-red">'+icon('alert',14)+'<span>'+esc(c.err)+'</span></div>':'');
+}
+function transferBody(){
+ var from=playerById(M.pid),others=state.players.filter(function(p){return p.id!==from.id;});
+ return '<div class="field"><label class="lbl">Получатель</label><select class="inp" data-input="tr-to">'
+ +others.map(function(p){return '<option value="'+p.id+'"'+(M.to===p.id?' selected':'')+'>'+esc(p.name)+' · '+fmt(p.cash)+' ₽</option>';}).join('')+'</select></div>'
+ +'<div class="frow"><div class="field"><label class="lbl">Сумма, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+M.amount+'" data-input="tr-amount"></div>'
+ +'<div class="field"><label class="lbl">Комиссия, %</label><input class="inp num" type="number" min="0" max="10" inputmode="numeric" value="'+M.fee+'" data-input="tr-fee"></div></div>'
+ +'<div class="filters" style="margin:0 0 10px">'+[500,1000,5000].map(function(v){return '<button class="chip" data-action="tr-preset" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>'
+ +'<div class="preview" id="trPrev">'+trPrevHTML()+'</div>';
+}
+function barterCalc(){
+ var A=playerById(M.a),B=playerById(M.b),aA=assetById(M.assetA),aB=assetById(M.assetB);
+ var base={ok:false,err:'Выберите предприятия обеих сторон',dirAB:M.dir==='ab',dirBA:M.dir==='ba'};
+ if(!A||!B||!aA||!aB||aA.owner!==A.id||aB.owner!==B.id)return base;
+ var supp=M.dir==='none'?0:num(M.supp),feePct=clamp(num(M.fee),0,20);
+ var sum=aA.price+aB.price+supp,feeTotal=Math.round(sum*feePct/100);
+ var halfA=Math.ceil(feeTotal/2),halfB=feeTotal-halfA;
+ var needA=halfA+(M.dir==='ab'?supp:0),needB=halfB+(M.dir==='ba'?supp:0);
+ var err='';
+ if(A.cash<needA)err='У '+A.name+' не хватает наличных: нужно '+fmt(needA)+' ₽';
+ else if(B.cash<needB)err='У '+B.name+' не хватает наличных: нужно '+fmt(needB)+' ₽';
+ return {ok:!err,err:err,aA:aA,aB:aB,A:A,B:B,supp:supp,sum:sum,feeTotal:feeTotal,needA:needA,needB:needB,dirAB:M.dir==='ab',dirBA:M.dir==='ba'};
+}
+function barPrevHTML(c){
+ if(!c.aA)return '<div class="note note-red" style="margin-top:0">'+icon('alert',14)+'<span>'+esc(c.err)+'</span></div>';
+ return kv('Сумма сделки (цены + доплата)',fmt(c.sum)+' ₽')+kv('Комиссия Банка',fmt(c.feeTotal)+' ₽','v-amber')
+ +kv('Платит '+esc(c.A.name),fmt(c.needA)+' ₽',c.A.cash<c.needA?'v-red':'')
+ +kv('Платит '+esc(c.B.name),fmt(c.needB)+' ₽',c.B.cash<c.needB?'v-red':'')
+ +'<div class="hint" style="margin-top:4px">Комиссия делится поровну и поступает в кассу Банка. Филиалы и предприятия переходят вместе с участком.</div>'
+ +(c.err?'<div class="note note-red">'+icon('alert',14)+'<span>'+esc(c.err)+'</span></div>':'')
+ +aiBarterNote(c);
+}function aucCalc(){
+ var a=assetById(M.aid),p=playerById(M.bidder),feePct=clamp(num(M.fee),0,10);
+ var leader=M.bids.length?M.bids[M.bids.length-1]:null;
+ var fee=leader?Math.round(leader.amount*feePct/100):0;
+ return {a:a,p:p,feePct:feePct,leader:leader,fee:fee,total:leader?leader.amount+fee:0};
+}
+function auctionBody(){
+ var free=state.assets.filter(function(x){return !x.owner;}),c=aucCalc(),a=c.a;
+ var leaderP=c.leader?playerById(c.leader.pid):null,start=Math.round(a.price*0.5/50)*50;
+ var b='<div class="field"><label class="lbl">Лот</label><select class="inp" data-input="auc-asset">'
+ +free.map(function(x){return '<option value="'+x.id+'"'+(M.aid===x.id?' selected':'')+'>'+esc(x.name)+' · цена '+fmt(x.price)+'</option>';}).join('')+'</select></div>'
+ +'<div class="auc-bid"><div><div class="lbl" style="margin:0">'+(c.leader?'Текущая ставка':'Стартовая цена (50%)')+'</div><div class="ab-v num">'+fmt(M.bid)+' ₽</div></div>'
+ +(leaderP?pchip(leaderP):'<span class="badge bg-slate">Ставок нет</span>')+'</div>'
+ +'<div class="field"><label class="lbl">Участник</label><select class="inp" data-input="auc-bidder">'+playerOptions(M.bidder)+'</select></div>';
+ if(!c.leader)b+='<button class="btn b-soft-green b-block" style="margin-bottom:10px" data-action="auc-start">'+icon('check',16)+'Принять старт · '+fmt(start)+' ₽</button>';
+ b+='<div class="auc-steps">'+[500,1000,5000].map(function(s){return '<button class="btn b-soft-blue" data-action="auc-step" data-step="'+s+'">+'+fmt(s)+'</button>';}).join('')+'</div>'
+ +'<div style="display:flex;gap:8px"><input class="inp num" type="number" min="0" inputmode="numeric" placeholder="Своя ставка, ₽" value="'+esc(M.custom||'')+'" data-input="auc-custom-val">'
+ +'<button class="btn b-soft-blue" data-action="auc-custom" style="flex:none">'+icon('gavel',16)+'Ставка</button></div>'
+ +'<div class="field" style="margin-top:12px"><label class="lbl">Комиссия Банка с победителя, %</label><input class="inp num" type="number" min="0" max="10" inputmode="numeric" value="'+M.fee+'" data-input="auc-fee"></div>'
+ +'<div class="preview">'+kv('Ставка победителя',c.leader?fmt(c.leader.amount)+' ₽':'—')
+ +kv('Комиссия Банка',fmt(c.fee)+' ₽',c.fee>0?'v-amber':'')
+ +kv('Итого к оплате',fmt(c.total)+' ₽','v-red')
+ +(leaderP?kv('Наличные участника',fmt(leaderP.cash)+' ₽',leaderP.cash<c.total?'v-red':'v-green'):'')
+ +(leaderP&&leaderP.cash<c.total?'<div class="note note-red">'+icon('alert',14)+'<span>Победитель неплатёжеспособен с учётом комиссии.</span></div>':'')+'</div>'
+ +(M.bids.length?'<div class="auc-list">'+M.bids.slice(-5).reverse().map(function(bd){
+   return '<div class="auc-row">'+pchip(playerById(bd.pid))+'<b class="num">'+fmt(bd.amount)+' ₽</b></div>';}).join('')+'</div>':'')
+ +'<div class="hint" style="margin-top:8px">Ставка + комиссия не могут превышать наличные участника.</div>'
+ +aiDealNote(a,c.leader?playerById(c.leader.pid):c.p);
+ return b;
+}
+function barterBody(){
+ var aList=pAssets(M.a),bList=pAssets(M.b),c=barterCalc();
+ return '<div class="frow"><div class="field"><label class="lbl">Сторона A</label><select class="inp" data-input="bar-a">'+playerOptions(M.a)+'</select></div>'
+ +'<div class="field"><label class="lbl">Сторона B</label><select class="inp" data-input="bar-b">'
+ +state.players.filter(function(p){return p.id!==M.a;}).map(function(p){return '<option value="'+p.id+'"'+(M.b===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</select></div></div>'
+ +'<div class="field"><label class="lbl">Участок A → B</label><select class="inp" data-input="bar-aa">'
+ +(aList.length?aList.map(function(x){return '<option value="'+x.id+'"'+(M.assetA===x.id?' selected':'')+'>'+esc(x.name)+' · '+fmt(x.price)+'</option>';}).join(''):'<option value="">Нет предприятий</option>')+'</select></div>'
+ +'<div class="field"><label class="lbl">Участок B → A</label><select class="inp" data-input="bar-ab">'
+ +(bList.length?bList.map(function(x){return '<option value="'+x.id+'"'+(M.assetB===x.id?' selected':'')+'>'+esc(x.name)+' · '+fmt(x.price)+'</option>';}).join(''):'<option value="">Нет предприятий</option>')+'</select></div>'
+ +'<div class="frow"><div class="field"><label class="lbl">Доплата</label><select class="inp" data-input="bar-dir">'
+ +'<option value="none"'+(M.dir==='none'?' selected':'')+'>Без доплаты</option>'
+ +'<option value="ab"'+(M.dir==='ab'?' selected':'')+'>A доплачивает B</option>'
+ +'<option value="ba"'+(M.dir==='ba'?' selected':'')+'>B доплачивает A</option></select></div>'
+ +'<div class="field"><label class="lbl">Сумма доплаты, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+M.supp+'" data-input="bar-supp"'+(M.dir==='none'?' disabled':'')+'></div></div>'
+ +'<div class="field"><label class="lbl">Комиссия Банка, % от суммы сделки</label><input class="inp num" type="number" min="0" max="20" inputmode="numeric" value="'+M.fee+'" data-input="bar-fee"></div>'
+ +'<div class="preview"+'<div class="preview" id="barPrev">'+barPrevHTML(c)+'</div>'+aiBarterNote(c);
+}
+function pricesBody(){
+ var h='<div class="note note-info" style="margin-top:0">'+icon('tag',15)+'<span>Значения соответствуют карточкам настольного «Менеджера»: пустой участок, 1–3 филиала и предприятия. Стоимость филиала и предприятия задаётся отдельно для каждого участка. Изменения сохраняются в localStorage и переживают перезагрузку страницы.</span></div>'
+ +'<div style="display:flex;gap:8px;margin:12px 0"><button class="btn b-ghost" style="flex:1" data-action="prices-reset">'+icon('rotate',16)+'Вернуть оригинал</button></div>';
+ h+=GROUPS.map(function(g,gi){
+  var items=M.assets.filter(function(a){return a.sector===gi;});
+  return '<details class="pe-sec" style="--band:'+g.band+';--tint:'+g.tint+'"'+(gi===0?' open':'')+'>'
+  +'<summary><span class="sw"></span>'+esc(g.name)+'<span class="badge bg-slate num">'+fmt(g.build)+'</span><span class="chev">'+icon('chev',16)+'</span></summary>'
+  +'<div class="pe-body">'
+  +'<button class="btn b-soft-blue b-block" style="min-height:44px;font-size:12.5px;margin-bottom:6px" data-action="prices-align" data-g="'+gi+'">'+icon('scale',15)+'Выровнять стоимость филиала и предприятия по первому участку группы</button>'
+  +items.map(function(a){
+   return '<div class="pe-item">'
+   +'<div class="pe-name"><input class="inp" type="text" maxlength="24" value="'+esc(a.type)+'" data-input="pe-type" data-aid="'+a.id+'" aria-label="Тип">'
+   +'<input class="inp" type="text" maxlength="28" value="'+esc(a.name)+'" data-input="pe-name" data-aid="'+a.id+'" aria-label="Название"></div>'
+   +'<div class="pe-3">'
+   +'<div><span class="lbl">Участок, ₽</span><input class="inp num" type="number" min="0" inputmode="numeric" value="'+a.price+'" data-input="pe-price" data-aid="'+a.id+'"></div>'
+   +'<div><span class="lbl">Филиал, ₽</span><input class="inp num" type="number" min="0" inputmode="numeric" value="'+a.branchCost+'" data-input="pe-bc" data-aid="'+a.id+'"></div>'
+   +'<div><span class="lbl">Предпр., ₽</span><input class="inp num" type="number" min="0" inputmode="numeric" value="'+a.enterpriseCost+'" data-input="pe-ec" data-aid="'+a.id+'"></div>'
+   +'</div>'
+   +'<div class="pe-rents">'+['пустой','1 фил.','2 фил.','3 фил.','предпр.'].map(function(lb,ri){
+    return '<div><span class="lbl">'+lb+'</span><input class="inp num" type="number" min="0" inputmode="numeric" value="'+a.rents[ri]+'" data-input="pe-rent" data-aid="'+a.id+'" data-ri="'+ri+'" aria-label="Аренда '+lb+'"></div>';
+   }).join('')+'</div></div>';
+  }).join('')+'</div></details>';
+ }).join('');
+ return h;
+}
+function modalSpec(){
+ switch(M.type){
+ case 'confirm':
+  return {title:M.title,body:'<div class="note '+(M.danger?'note-red':'note-info')+'" style="margin-top:0">'+icon(M.danger?'alert':'info',16)+'<span>'+M.text+'</span></div>'+(M.extra||''),
+   foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button><button class="btn '+(M.danger?'b-danger':'b-primary')+'" data-action="confirm-ok">'+(M.okLabel||'Подтвердить')+'</button>'};
+ case 'prices':
+  return {title:'Стоимость предприятий и филиалов',body:pricesBody(),
+   foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button><button class="btn b-primary" data-action="prices-apply">'+icon('check',16)+'Применить</button>'};
+ case 'round':{
+  var body=M.parts.map(function(pt){
+   var s=partSummary(pt);
+   return '<div class="fin-item"><div class="fi-top">'+pchip(s.p)+'<span class="badge bg-slate num">Круг '+s.lap+'</span>'
+   +'<span class="badge '+(s.endCash<0?'bg-red':'bg-green')+' num">'+fmt(s.endCash)+' ₽</span></div>'
+   +s.ev.map(function(e){
+    var amt=e.amount!==0?('<b class="num '+({green:'v-green',red:'v-red',amber:'v-amber',blue:'v-blue'}[e.kind]||'')+'">'+e.sign+fmt(Math.abs(e.amount))+'</b>'):'';
+    return '<div class="op" style="padding:5px 0"><span class="op-ic '+opClass(e.kind)+'" style="width:24px;height:24px">'+icon(opIcon(e.kind),13)+'</span><span class="op-txt" style="font-size:12.5px">'+esc(e.text)+'</span>'+amt+'</div>';
+   }).join('')+'</div>';
+  }).join('');
+  return {title:M.title,body:body,foot:'<button class="btn b-primary" data-action="modal-close">'+icon('check',17)+'Понятно</button>'};}
+ case 'player':{
+  var p=playerById(M.pid);if(!p)return null;
+  var s2=pStats(p),my=pAssets(p.id);
+  var body='<div class="budget-head"><span style="width:16px;height:16px;border-radius:5px;background:'+p.color+'"></span><b style="flex:1">'+esc(p.name)+'</b><span class="badge bg-slate num">Круг '+p.laps+'</span></div>'
+  +kv('Наличные',fmt(p.cash)+' ₽',p.cash<0?'v-red':'')+kv('Активы',fmt(s2.assets)+' ₽','v-violet')
+  +kv('Вклады',fmt(s2.deps)+' ₽','v-blue')+kv('Долги',fmt(s2.debts)+' ₽',s2.debts>0?'v-red':'')
+  +kv('<b>Чистый капитал</b>','<b>'+fmt(s2.net)+' ₽</b>',s2.net<0?'v-red':'v-green')
+  +'<div class="divider"></div><div class="lbl">Участки ('+my.length+')</div>'
+  +(my.length?'<div style="display:flex;flex-wrap:wrap;gap:6px">'+my.map(function(a){
+    return '<span class="badge bg-slate" style="border-left:3px solid '+GROUPS[a.sector].band+'">'+esc(a.name)+(a.concern?' · П':(a.branches?' · '+a.branches+'ф':''))+'</span>';}).join('')+'</div>':'<div class="hint">Предприятий нет</div>');
+  if(p.deposits.length){body+='<div class="lbl" style="margin-top:12px">Вклады</div>'+p.deposits.map(function(d){
+   return kv(fmt(d.principal)+' ₽ под '+d.rate+'%','баланс '+fmt(d.balance)+' · осталось '+d.roundsLeft,'v-blue');}).join('');}
+  if(p.loans.length){body+='<div class="lbl" style="margin-top:12px">Долги</div>'+p.loans.map(function(l){
+   return kv((l.type==='fine'?'Рассрочка штрафа':'Кредит')+' '+l.rate+'%','остаток '+fmt(l.remaining)+' · '+l.roundsLeft+' круг.','v-red');}).join('');}
+  body+=aiPlayerAdviceHTML(p);
+  body+='<div class="note note-red">'+icon('alert',15)+'<span>Банкротство: участки и вклады переходят Банку, долги списываются, наличные изымаются. Игрок получает грант '+fmt(state.settings.grant)+' ₽. Удаление игрока — то же самое, но без гранта.</span></div>';
+  return {title:'Игрок',body:body,foot:'<button class="btn b-ghost" data-action="modal-close">Закрыть</button>'
+   +'<button class="btn b-soft-red" data-action="pdel" data-pid="'+p.id+'"'+(state.players.length<=2?' disabled':'')+'>'+icon('trash',16)+'</button>'
+   +'<button class="btn b-danger" data-action="bankrupt" data-pid="'+p.id+'">'+icon('alert',16)+'Банкрот</button>'};}
+ case 'color':{
+  var p=playerById(M.pid);if(!p)return null;
+  var body='<div class="hint" style="margin-bottom:10px">Цвет игрока «'+esc(p.name)+'» используется в карточках, графиках и легенде денежной массы.</div>'
+  +'<div class="swatches">'+PCOLORS.map(function(c,i){
+   var taken=state.players.filter(function(x){return x.color===c&&x.id!==p.id;})[0];
+   return '<button class="swatch'+(p.color===c?' on':'')+'" data-action="setcolor" data-pid="'+p.id+'" data-color="'+c+'"><i style="background:'+c+'"></i>'+(taken?esc(taken.name):'Цвет '+(i+1))+'</button>';
+  }).join('')+'</div>';
+  return {title:'Цвет игрока',body:body,foot:'<button class="btn b-ghost" data-action="modal-close">Готово</button>'};}
+ case 'asset':{
+  var a=assetById(M.aid);if(!a)return null;
+  var g=GROUPS[a.sector],r=rentFor(a),owner=a.owner?playerById(a.owner):null;
+  var rows=LEVELS_UP.map(function(lb,i){
+   var dbl=(i===0&&r.doubled);
+   return '<tr class="'+(a.owner&&r.level===i?'cur-row':'')+'"><td>'+lb+(dbl?' <span class="mono-badge">'+icon('crown',10)+'×2</span>':'')+'</td><td class="num">'+fmt(dbl?a.rents[0]*2:a.rents[i])+' ₽</td></tr>';
+  }).join('');
+  var actions='';
+  if(!a.owner){
+   actions='<button class="btn b-primary b-block" data-action="buy" data-aid="'+a.id+'">'+icon('wallet',16)+'Купить за '+fmt(a.price)+'</button>'
+   +'<button class="btn b-soft-amber b-block" data-action="auction" data-aid="'+a.id+'">'+icon('gavel',16)+'Выставить на аукцион</button>';
+  }else{
+   actions='<button class="btn b-soft-blue b-block" data-action="rent" data-aid="'+a.id+'">'+icon('banknote',16)+'Рассчитать и оплатить аренду '+fmt(r.amount)+'</button>';
+   if(!a.concern){
+    actions+=a.branches>=3
+     ?'<button class="btn b-soft-amber b-block" data-action="concern" data-aid="'+a.id+'">'+icon('star',16)+'Построить предприятия · '+fmt(a.enterpriseCost)+'</button>'
+     :'<button class="btn b-soft-green b-block" data-action="branch" data-aid="'+a.id+'">'+icon('building',16)+'Построить филиал · '+fmt(a.branchCost)+'</button>';
+   }
+   /* ПРАВКА 3: поштучная продажа филиала / уровня «предприятия» */
+   if(a.concern||a.branches>0){
+    var partVal=Math.round((a.concern?a.enterpriseCost:a.branchCost)*0.5);
+    actions+='<button class="btn b-soft-amber b-block" data-action="sell-part" data-aid="'+a.id+'">'+icon('down',16)+'Продать 1 филиал / предприятия (50%) · '+fmt(partVal)+'</button>';
+   }
+   actions+='<button class="btn b-soft-red b-block" data-action="sell" data-aid="'+a.id+'">'+icon('trash',16)+'Продать Банку · '+fmt(Math.round(assetValue(a)*0.5))+'</button>';
+  }
+  var body='<div class="bcard" style="--band:'+g.band+';--tint:'+g.tint+';margin-bottom:12px;cursor:default">'
+  +'<div class="bc-head"><div class="bc-type">'+esc(a.type)+'</div><div class="bc-name">'+esc(a.name)+'</div></div>'
+  +'<div class="bc-price num">'+fmt(a.price)+'</div></div>'
+  +kv('Цвет группы',esc(g.name))
+  +kv('Владелец',owner?esc(owner.name):'Банк (свободно)',owner?'v-blue':'')
+  +kv('Стоимость с филиалами',fmt(assetValue(a))+' ₽','v-violet')
+  +kv('1 филиал / 1 предприятия',fmt(a.branchCost)+' / '+fmt(a.enterpriseCost)+' ₽')
+  +kv('Текущая аренда',fmt(r.amount)+' ₽',r.doubled?'v-amber':'v-green')
+  +'<div class="lbl" style="margin-top:12px">Плата за наем</div><table class="rent-table">'+rows+'</table>'
+  +'<div class="note note-warn">'+icon('crown',15)+'<span>Если играющий владеет всеми участками одного цвета, плата за наем удваивается (для пустого участка).</span></div>'
+  +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">'+actions+'</div>'
+  +'<button class="btn b-ghost b-block" style="margin-top:8px" data-action="prices">'+icon('tag',16)+'Изменить стоимость</button>';
+  return {title:esc(a.name),body:body,foot:'<button class="btn b-ghost" data-action="modal-close">Закрыть</button>'};}
+ case 'buy':{
+  var a=assetById(M.aid);if(!a)return null;
+  var buyer=playerById(M.buyer)||state.players[0];M.buyer=buyer.id;
+  var after=buyer.cash-a.price;
+  var body='<div style="display:flex;align-items:center;gap:9px;margin-bottom:10px"><span style="width:34px;height:34px;border-radius:9px;background:'+GROUPS[a.sector].band+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">'+GROUPS[a.sector].short+'</span>'
+  +'<span style="flex:1;font-size:12.5px;color:var(--muted)">'+esc(GROUPS[a.sector].name)+'</span><b class="num" style="font-size:17px">'+fmt(a.price)+' ₽</b></div>'
+  +'<div class="field"><label class="lbl">Покупатель</label><select class="inp" data-input="buy-buyer">'+playerOptions(M.buyer)+'</select></div>'
+  +'<div class="preview" id="buyPrev">'+kv('Наличные покупателя',fmt(buyer.cash)+' ₽')+kv('После покупки',fmt(after)+' ₽',after<0?'v-red':'v-green')
+  +(after<0?'<div class="note note-red">'+icon('alert',14)+'<span>Недостаточно наличных. Оформите кредит или запустите аукцион.</span></div>':'')+'</div>'+aiDealNote(a,buyer);
+  return {title:'Покупка: '+esc(a.name),body:body,foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button>'
+   +'<button class="btn b-primary" id="buyBtn" data-action="buy-confirm"'+(after>=0?'':' disabled')+'>'+icon('wallet',16)+'Купить за '+fmt(a.price)+'</button>'};}
+ case 'rent':{
+  var a=assetById(M.aid);if(!a||!a.owner)return null;
+  var owner=playerById(a.owner),r=rentFor(a);
+  var others=state.players.filter(function(p){return p.id!==a.owner;});
+  if(!others.length)return null;
+  if(!playerById(M.payer)||M.payer===a.owner)M.payer=others[0].id;
+  var payer=playerById(M.payer),after=payer.cash-r.amount;
+  var body='<div class="auc-bid"><div><div class="lbl" style="margin:0">К оплате владельцу</div><div class="ab-v num">'+fmt(r.amount)+' ₽</div></div>'
+  +(r.doubled?'<span class="mono-badge">'+icon('crown',12)+'Монополия ×2</span>':'<span class="badge bg-slate">'+esc(r.label)+'</span>')+'</div>'
+  +kv('Владелец',esc(owner.name),'v-blue')
+  +(r.doubled?kv('Пустой участок × 2',fmt(a.rents[0])+' × 2 = '+fmt(r.amount),'v-amber'):'')
+  +'<div class="field" style="margin-top:10px"><label class="lbl">Плательщик</label><select class="inp" data-input="rent-payer">'
+  +others.map(function(p){return '<option value="'+p.id+'"'+(M.payer===p.id?' selected':'')+'>'+esc(p.name)+' · '+fmt(p.cash)+' ₽</option>';}).join('')+'</select></div>'
+  +'<div class="preview" id="rentPrev">'+kv('Наличные плательщика',fmt(payer.cash)+' ₽')+kv('После оплаты',fmt(after)+' ₽',after<0?'v-red':'v-green')
+  +(after<0?'<div class="note note-warn">'+icon('alert',14)+'<span>Наличные уйдут в минус — кассовый разрыв. Возможны кредит или рассрочка.</span></div>':'')+'</div>';
+  return {title:'Аренда: '+esc(a.name),body:body,foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button>'
+   +'<button class="btn b-primary" data-action="rent-pay">'+icon('banknote',16)+'Оплатить '+fmt(r.amount)+'</button>'};}
+ case 'transfer':{
+  var from=playerById(M.pid);if(!from)return null;
+  var others=state.players.filter(function(p){return p.id!==from.id;});
+  if(!playerById(M.to)||M.to===from.id)M.to=others[0].id;
+  return {title:'Перевод · '+esc(from.name),body:transferBody(),
+   foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button><button class="btn b-primary" id="trBtn" data-action="tr-send"'+(trCalc().ok?'':' disabled')+'>'+icon('swap',16)+'Перевести</button>'};}
+ case 'auction':{
+  var free=state.assets.filter(function(x){return !x.owner;});
+  if(!free.length)return null;
+  var a=assetById(M.aid);
+  if(!a||a.owner){a=free[0];M.aid=a.id;M.bid=Math.round(a.price*0.5/50)*50;M.bids=[];}
+  if(!playerById(M.bidder))M.bidder=state.players[0].id;
+  return {title:'Аукцион',body:auctionBody(),
+   foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button>'
+   +'<button class="btn b-success" data-action="auc-finish"'+(M.bids.length?'':' disabled')+'>'+icon('gavel',16)+(M.bids.length?('Продать за '+fmt(M.bids[M.bids.length-1].amount)):'Продать')+'</button>'};}
+ case 'barter':{
+  var A=playerById(M.a)||state.players[0];M.a=A.id;
+  var B=playerById(M.b);if(!B||B.id===A.id)B=state.players.filter(function(p){return p.id!==A.id;})[0];M.b=B.id;
+  var aList=pAssets(M.a),bList=pAssets(M.b);
+  if(!assetById(M.assetA)||assetById(M.assetA).owner!==M.a)M.assetA=aList.length?aList[0].id:'';
+  if(!assetById(M.assetB)||assetById(M.assetB).owner!==M.b)M.assetB=bList.length?bList[0].id:'';
+  return {title:'Бартер участков',body:barterBody(),
+   foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button>'
+   +'<button class="btn b-primary" id="barBtn" data-action="bar-confirm"'+(barterCalc().ok?'':' disabled')+'>'+icon('swap',16)+'Провести обмен</button>'};}
+ case 'newgame':{
+  var s=ui.setup;
+  var body='<div class="note note-warn" style="margin-top:0">'+icon('alert',15)+'<span>Текущая партия будет заменена. Сохранение и стек отмены очищаются — при необходимости сначала сделайте экспорт.</span></div>'
+  +'<div class="field" style="margin-top:12px"><label class="lbl">Количество игроков</label><div class="seg">'
+  +[2,3,4,5,6].map(function(n){return '<button class="'+(s.count===n?'on':'')+'" data-action="setup-count" data-v="'+n+'">'+n+'</button>';}).join('')+'</div></div>';
+  for(var i=0;i<s.count;i++){
+   body+='<div class="field"><label class="lbl">Игрок '+(i+1)+'</label><div style="display:flex;align-items:center;gap:9px">'
+   +'<i style="width:16px;height:16px;border-radius:5px;background:'+PCOLORS[i]+';flex:none"></i>'
+   +'<input class="inp" type="text" maxlength="16" value="'+esc(s.names[i])+'" data-input="setup-name" data-idx="'+i+'"></div></div>';
+  }
+  body+='<div class="frow"><div class="field"><label class="lbl">Резерв Банка, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+s.bank+'" data-input="setup-bank"></div>'
+  +'<div class="field"><label class="lbl">Капитал игрока, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+s.capital+'" data-input="setup-capital"></div></div>'
+  +'<div class="filters" style="margin:0">'+[500000,1000000,2000000].map(function(v){return '<button class="chip" data-action="setup-bank-preset" data-v="'+v+'">'+fmtS(v)+'</button>';}).join('')+'</div>';
+  return {title:'Новая партия',body:body,foot:'<button class="btn b-ghost" data-action="modal-close">Отмена</button>'
+   +'<button class="btn b-success" data-action="setup-start">'+icon('play',16)+'Начать</button>'};}
+ }
+ return null;
+}
+function renderModal(){
+ if(!M){$('#modalRoot').innerHTML='';return;}
+ var spec=modalSpec();
+ if(!spec){closeModal();return;}
+ var prev=$('#modalRoot .sh-body'),scroll=prev?prev.scrollTop:0;
+ $('#modalRoot').innerHTML='<div class="backdrop" data-action="modal-close"></div>'
+ +'<div class="sheet" role="dialog" aria-modal="true"><div class="grabber"></div>'
+ +'<div class="sh-head"><h3>'+spec.title+'</h3><button class="ibtn" data-action="modal-close" aria-label="Закрыть">'+icon('x',19)+'</button></div>'
+ +'<div class="sh-body">'+spec.body+'</div>'+(spec.foot?'<div class="sh-foot">'+spec.foot+'</div>':'')+'</div>';
+ var nb=$('#modalRoot .sh-body');if(nb&&M.keepScroll)nb.scrollTop=scroll;
+}
+function refreshModalButtons(){
+ if(!M)return;
+ if(M.type==='transfer'){var b=$('#trBtn');if(b)b.disabled=!trCalc().ok;}
+ if(M.type==='barter'){var b2=$('#barBtn');if(b2)b2.disabled=!barterCalc().ok;}
+ if(M.type==='buy'){var a=assetById(M.aid),p=playerById(M.buyer),b3=$('#buyBtn');if(b3&&a&&p)b3.disabled=p.cash<a.price;}
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-action]');if(!el)return;
+ var act=el.getAttribute('data-action'),pid=el.getAttribute('data-pid'),aid=el.getAttribute('data-aid');
+ switch(act){
+ case 'tab':{var t=el.getAttribute('data-tab');if(ui.tab!==t)play('click');ui.tab=t;save();render();window.scrollTo({top:0,behavior:'smooth'});break;}
+ case 'go-journal':ui.tab='fines';ui.journalView='log';save();play('click');render();window.scrollTo({top:0,behavior:'smooth'});break;
+ case 'go-fine':ui.forms.fine.player=pid;ui.tab='fines';save();play('click');render();window.scrollTo({top:0,behavior:'smooth'});toast('blue','Штраф для '+playerById(pid).name+' — задайте сумму');break;
+ case 'sound':ui.sound=!ui.sound;save();updateHeader();if(ui.sound){ensureAudio();play('click');}toast('blue',ui.sound?'Звук включён':'Звук выключен');break;
+ case 'timer':
+  if(ui.timer.running){ui.timer.acc=timerElapsed();ui.timer.running=false;ui.timer.start=null;}
+  else{ui.timer.running=true;ui.timer.start=Date.now();}
+  save();timerTick();play('click');break;
+ case 'timer-reset':ui.timer={running:false,acc:0,start:null};save();timerTick();play('undo');toast('blue','Таймер сброшен');break;
+ case 'cb-':case 'cb+':setSetting('cbRate',state.settings.cbRate+(act==='cb+'?1:-1));break;
+ case 'undo':doUndo(1);break;
+ case 'rollback':doUndo(Number(el.getAttribute('data-steps')));break;
+ case 'refresh':render();play('click');toast('blue','Показатели пересчитаны');break;
+ case 'credit-view':ui.creditView=el.getAttribute('data-v');save();play('click');render();break;
+ case 'journal-view':ui.journalView=el.getAttribute('data-v');save();play('click');render();break;
+ case 'jkind':ui.journal.kind=el.getAttribute('data-v');save();play('click');render();break;
+ case 'horizon':ui.horizon=Number(el.getAttribute('data-h'));save();play('click');render();break;
+ case 'asset-view':ui.filters.view=el.getAttribute('data-v');save();play('click');render();break;
+ case 'dense':ui.filters.dense=!ui.filters.dense;save();play('click');render();break;
+ case 'filter-sector':ui.filters.sector=el.getAttribute('data-sector');save();play('click');render();break;
+ case 'filter-reset':ui.filters={sector:'all',owner:'all',q:'',sort:'sector',view:'all',dense:ui.filters.dense};save();play('click');render();break;
+ case 'round-global':{
+  var dir=Number(el.getAttribute('data-dir'));
+  if(dir>0){
+   var parts;
+   commit('Круг партии +1',function(){state.round++;parts=state.players.map(advancePart);pushRound('all',null,parts);},
+    {sound:'income',logKind:'green',logText:'Круг партии '+state.round+': бонусы, вклады и платежи проведены'});
+   openModal('round',{title:'Круг партии '+state.round,parts:parts});
+  }else{
+   var idx=-1;
+   for(var i=state.rounds.length-1;i>=0;i--){if(state.rounds[i].scope==='all'){idx=i;break;}}
+   if(idx<0){toast('blue','Нет проведённых общих кругов для отката');break;}
+   var target=state.rounds[idx].round,cnt=0;
+   commit('Круг партии −1',function(){
+    while(state.rounds.length>idx){var en=state.rounds.pop();en.parts.forEach(reversePart);cnt++;}
+    state.round=Math.max(0,target-1);
+   },{sound:'undo',logKind:'amber',logText:'Откат круга партии до '+Math.max(0,target-1)+' (записей: '+cnt+')',
+      toast:'Круг откачен · записей: '+cnt,toastKind:'amber'});
+  }
+  break;}
+ case 'round-player':{
+  var p=playerById(pid),dir=Number(el.getAttribute('data-dir'));if(!p)break;
+  if(dir>0){
+   var part;
+   commit('Круг игрока '+p.name+' +1',function(){part=advancePart(p);pushRound('one',p.id,[part]);},
+    {sound:'income',logKind:'green',logText:p.name+': круг '+p.laps+' проведён'});
+   openModal('round',{title:'Круг '+p.laps+' — '+esc(p.name),parts:[part]});
+  }else{
+   if(p.laps<=0){toast('blue','У игрока нет пройденных кругов');break;}
+   var ei=-1,pi=-1;
+   for(var i2=state.rounds.length-1;i2>=0;i2--){
+    var f=-1;state.rounds[i2].parts.forEach(function(pt,k){if(pt.pid===p.id)f=k;});
+    if(f>=0){ei=i2;pi=f;break;}}
+   if(ei<0){toast('amber','Нет записи круга для отката — уменьшите круг вручную через Undo');break;}
+   commit('Круг игрока '+p.name+' −1',function(){
+    var en=state.rounds[ei],pt=en.parts[pi];
+    reversePart(pt);en.parts.splice(pi,1);
+    if(!en.parts.length)state.rounds.splice(ei,1);
+   },{sound:'undo',logKind:'amber',logText:p.name+': круг откачен до '+p.laps,toast:'Круг игрока откачен',toastKind:'amber'});
+  }
+  break;}
+ case 'money-apply':{
+  var target=el.getAttribute('data-target');
+  if(target==='bank')setBankCash(num(ui.money.bank!=null?ui.money.bank:state.bank.reserve));
+  else setM2(num(ui.money.m2!=null?ui.money.m2:m2Total()));
+  break;}
+ case 'money-quick':{
+  var t2=el.getAttribute('data-target'),dv=Number(el.getAttribute('data-v'));
+  if(t2==='bank')setBankCash(Math.max(0,state.bank.reserve+dv));
+  else setM2(Math.max(0,m2Total()+dv));
+  break;}
+ case 'transfer':play('click');openModal('transfer',{pid:pid,to:null,amount:1000,fee:state.settings.feeTransfer});break;
+ case 'player':play('click');openModal('player',{pid:pid,live:true});break;
+ case 'color':play('click');openModal('color',{pid:pid,live:true});break;
+ case 'setcolor':{var p=playerById(pid),c=el.getAttribute('data-color');
+  if(p.color===c){closeModal();break;}
+  closeModal();commit('Цвет игрока '+p.name,function(){p.color=c;},{sound:'click'});break;}
+ case 'pmove':{var i3=state.players.findIndex(function(x){return x.id===pid;}),d3=Number(el.getAttribute('data-dir')),j3=i3+d3;
+  if(i3<0||j3<0||j3>=state.players.length)break;
+  commit('Порядок игроков',function(){var tmp=state.players[i3];state.players[i3]=state.players[j3];state.players[j3]=tmp;},{sound:'click'});break;}
+ case 'padd':{
+  if(state.players.length>=6){toast('amber','Максимум 6 игроков');break;}
+  var cap=state.settings.startCapital,nm='Игрок '+(state.players.length+1);
+  commit('Добавлен игрок '+nm,function(){
+   var np={id:'p'+uid(),name:nm,color:freeColor(),cash:0,laps:0,deposits:[],loans:[]};
+   state.players.push(np);bankPay(cap);np.cash=cap;},
+   {sound:'buy',logKind:'green',logText:'Добавлен игрок '+nm+', капитал '+fmt(cap)+' ₽ из кассы',toast:'Игрок добавлен: '+fmt(cap)+' ₽ из кассы Банка',toastKind:'green'});
+  break;}
+ case 'pdel':{var p=playerById(pid);if(!p)break;
+  if(state.players.length<=2){toast('amber','Минимум 2 игрока');break;}
+  openConfirm({title:'Удалить игрока '+esc(p.name),danger:true,okLabel:'Удалить',
+   text:'Участки ('+pAssets(p.id).length+' шт) и вклады переходят Банку, долги списываются, наличные изымаются в кассу. Грант не выдаётся. Действие отменяется через Undo.',
+   onOk:function(){commit('Удалён игрок '+p.name,function(){windDown(p);state.players=state.players.filter(function(x){return x.id!==p.id;});},
+    {sound:'penalty',logKind:'red',logText:'Игрок '+p.name+' удалён из партии',toast:'Игрок удалён',toastKind:'amber'});}});
+  break;}
+ case 'bankrupt':{var p=playerById(pid);if(!p)break;
+  openConfirm({title:'Банкротство: '+esc(p.name),danger:true,okLabel:'Объявить банкротом',
+   text:'Активы и вклады переходят Банку, долги списываются, наличные изымаются. Игрок получит грант '+fmt(state.settings.grant)+' ₽ через кассу Банка с автоэмиссией при нехватке.',
+   onOk:function(){var res;commit('Банкротство: '+p.name,function(){res=bankruptcy(p);},
+    {sound:'penalty',logKind:'red',logText:p.name+': банкротство, грант '+fmt(res.grant)+' ₽',
+     toast:'Грант выдан: '+fmt(res.grant)+' ₽'+(res.em>0?' (эмиссия '+fmt(res.em)+')':''),toastKind:'amber'});}});
+  break;}
+ case 'prices':play('click');openModal('prices',{assets:priceDraft(),keepScroll:true});break;
+ case 'prices-reset':M.assets=freshAssets().map(function(a){
+   return {id:a.id,sector:a.sector,type:a.type,name:a.name,price:a.price,branchCost:a.branchCost,enterpriseCost:a.enterpriseCost,rents:a.rents.slice()};});
+  play('undo');renderModal();toast('blue','Значения карточек восстановлены — нажмите «Применить»');break;
+ case 'prices-align':{var gi=Number(el.getAttribute('data-g'));
+  var list=M.assets.filter(function(a){return a.sector===gi;});
+  if(list.length){var bc=list[0].branchCost,ec=list[0].enterpriseCost;
+   list.forEach(function(a){a.branchCost=bc;a.enterpriseCost=ec;});}
+  play('click');renderModal();break;}
+ case 'prices-apply':{
+  var draft=M.assets,bad=false;
+  draft.forEach(function(d){if(!String(d.name).trim())bad=true;});
+  if(bad){toast('red','Названия не могут быть пустыми');break;}
+  closeModal();
+  commit('Изменены цены предприятий',function(){
+   draft.forEach(function(d){var a=assetById(d.id);if(!a)return;
+    a.name=String(d.name).trim();a.type=String(d.type).trim()||a.type;
+    a.price=num(d.price);a.branchCost=num(d.branchCost);a.enterpriseCost=num(d.enterpriseCost);
+    a.rents=d.rents.map(num);});
+  },{sound:'buy',logKind:'info',toast:'Стоимость участков, филиалов и аренды обновлена и сохранена',toastKind:'green'});
+  break;}
+ case 'asset':play('click');openModal('asset',{aid:aid,live:true});break;
+ case 'buy':play('click');openModal('buy',{aid:aid,buyer:state.players[0].id});break;
+ case 'buy-confirm':{var a=assetById(M.aid),p=playerById(M.buyer);if(!a||!p)break;
+  if(p.cash<a.price){toast('red','Недостаточно наличных');break;}
+  closeModal();commit('Покупка: '+a.name+' → '+p.name,function(){opBuy(p,a);},
+   {log:false,sound:'buy',toast:p.name+' теперь владеет «'+a.name+'»',toastKind:'green'});break;}
+ case 'branch':{var a=assetById(aid);if(!a||!a.owner)break;var p=playerById(a.owner);
+  if(a.branches>=3){toast('amber','Максимум 3 филиала — стройте предприятия');break;}
+  if(p.cash<a.branchCost){toast('red','У '+p.name+' не хватает наличных на филиал');break;}
+  commit('Филиал: '+a.name,function(){opBranch(p,a);},{log:false,sound:'buy',toast:'Филиал построен: «'+a.name+'»',toastKind:'green'});break;}
+ case 'concern':{var a=assetById(aid);if(!a||!a.owner)break;var p=playerById(a.owner);
+  if(a.branches<3){toast('amber','Сначала постройте 3 филиала');break;}
+  if(p.cash<a.enterpriseCost){toast('red','Не хватает наличных на предприятия');break;}
+  commit('Предприятия: '+a.name,function(){p.cash-=a.enterpriseCost;bankReceive(a.enterpriseCost);a.concern=true;
+   addLog('green',p.name+': предприятия на «'+a.name+'» за '+fmt(a.enterpriseCost));},
+   {log:false,sound:'auction',toast:'Предприятия построены: «'+a.name+'»',toastKind:'green'});break;}
+ /* ПРАВКА 3: обработчик поштучной продажи */
+ case 'sell-part':{
+  var a=assetById(aid);if(!a||!a.owner)break;
+  var p=playerById(a.owner);
+  if(a.concern){
+   var val=Math.round(a.enterpriseCost*0.5);
+   openConfirm({title:'Продажа уровня «предприятия»: '+esc(a.name),okLabel:'Продать за '+fmt(val),
+    text:'Банк выкупает уровень «предприятия» за 50% его стоимости: '+fmt(val)+' ₽. Участок вернётся к состоянию «3 филиала». При нехватке кассы включится эмиссия ЦБ.',
+    onOk:function(){commit('Продажа предприятия: '+a.name,function(){
+     var em=bankPay(val);p.cash+=val;a.concern=false;
+     addLog('green',p.name+' продал Банку предприятия «'+a.name+'» за '+fmt(val)+(em?' (эмиссия '+fmt(em)+')':''));},
+     {log:false,sound:'transfer',toast:'Предприятия проданы Банку: +'+fmt(val)+' ₽',toastKind:'green'});}});
+  }else if(a.branches>0){
+   var val2=Math.round(a.branchCost*0.5);
+   openConfirm({title:'Продажа 1 филиала: '+esc(a.name),okLabel:'Продать за '+fmt(val2),
+    text:'Банк выкупает 1 филиал за 50% его стоимости: '+fmt(val2)+' ₽. Останется филиалов: '+(a.branches-1)+'. При нехватке кассы включится эмиссия ЦБ.',
+    onOk:function(){commit('Продажа филиала: '+a.name,function(){
+     var em=bankPay(val2);p.cash+=val2;a.branches--;
+     addLog('green',p.name+' продал Банку филиал «'+a.name+'» за '+fmt(val2)+(em?' (эмиссия '+fmt(em)+')':''));},
+     {log:false,sound:'transfer',toast:'Филиал продан Банку: +'+fmt(val2)+' ₽',toastKind:'green'});}});
+  }
+  break;}
+ case 'rent':{var a=assetById(aid);if(a&&a.owner){play('click');openModal('rent',{aid:aid,payer:null});}break;}
+ case 'rent-pay':{var a=assetById(M.aid),payer=playerById(M.payer);if(!a||!payer||!a.owner)break;
+  var owner=playerById(a.owner),r=rentFor(a);closeModal();
+  commit('Аренда: '+a.name,function(){payer.cash-=r.amount;owner.cash+=r.amount;
+   addLog('violet',payer.name+' → '+owner.name+': аренда «'+a.name+'» '+fmt(r.amount)+(r.doubled?' (монополия ×2)':''));},
+   {log:false,sound:'transfer',toast:'Аренда оплачена: '+fmt(r.amount)+' ₽'+(payer.cash<0?' · кассовый разрыв':''),toastKind:payer.cash<0?'amber':'green'});break;}
+ case 'sell':{var a=assetById(aid);if(!a||!a.owner)break;var p=playerById(a.owner),val=Math.round(assetValue(a)*0.5);
+  openConfirm({title:'Продажа Банку: '+esc(a.name),okLabel:'Продать за '+fmt(val),
+   text:'Банк выкупает участок целиком за 50% стоимости с учётом филиалов: '+fmt(val)+' ₽. При нехватке кассы включится эмиссия ЦБ.',
+   onOk:function(){commit('Продажа Банку: '+a.name,function(){bankPay(val);p.cash+=val;a.owner=null;a.branches=0;a.concern=false;
+    addLog('green',p.name+' продал «'+a.name+'» Банку за '+fmt(val));},
+    {log:false,sound:'transfer',toast:'Продано Банку: +'+fmt(val)+' ₽',toastKind:'green'});}});break;}
+ case 'auction':{var free=state.assets.filter(function(x){return !x.owner;});
+  if(!free.length){toast('blue','Все участки уже проданы');break;}
+  var a=aid?assetById(aid):free[0];if(!a||a.owner)a=free[0];
+  play('click');openModal('auction',{aid:a.id,bid:Math.round(a.price*0.5/50)*50,bids:[],bidder:state.players[0].id,custom:'',fee:state.settings.feeAuction});break;}
+ case 'auc-start':{var c=aucCalc(),amt=M.bid;
+  if(c.p.cash<amt+Math.round(amt*c.feePct/100)){toast('red','Ставка с комиссией превышает наличные '+c.p.name);break;}
+  M.bids.push({pid:c.p.id,amount:amt});play('buy');renderModal();break;}
+ case 'auc-step':{var c=aucCalc(),v=M.bid+Number(el.getAttribute('data-step'));
+  if(c.p.cash<v+Math.round(v*c.feePct/100)){toast('red','Ставка с комиссией превышает наличные '+c.p.name);break;}
+  M.bid=v;M.bids.push({pid:c.p.id,amount:v});play('buy');renderModal();break;}
+ case 'auc-custom':{var c=aucCalc(),v=num(M.custom);
+  if(v<=M.bid){toast('amber','Ставка должна быть выше текущей ('+fmt(M.bid)+' ₽)');break;}
+  if(c.p.cash<v+Math.round(v*c.feePct/100)){toast('red','Ставка с комиссией превышает наличные '+c.p.name);break;}
+  M.bid=v;M.bids.push({pid:c.p.id,amount:v});M.custom='';play('buy');renderModal();break;}
+ case 'auc-finish':{var c=aucCalc();if(!c.leader)break;
+  var p=playerById(c.leader.pid),a=c.a;
+  if(!p||!a||a.owner){closeModal();break;}
+  if(p.cash<c.total){toast('red','Победитель неплатёжеспособен с учётом комиссии');break;}
+  var amount=c.leader.amount,fee=c.fee;closeModal();
+  commit('Аукцион: '+a.name+' → '+p.name,function(){
+   p.cash-=amount+fee;bankReceive(amount+fee);a.owner=p.id;
+   addLog('green',p.name+' выиграл аукцион «'+a.name+'» за '+fmt(amount)+(fee?' + комиссия '+fmt(fee):''));aiMonoNote(p,a.sector);},
+   {log:false,sound:'auction',toast:'«'+a.name+'» уходит к '+p.name+' за '+fmt(amount)+' ₽',toastKind:'green'});break;}
+ case 'barter':play('click');openModal('barter',{a:state.players[0].id,b:state.players[1].id,assetA:'',assetB:'',dir:'none',supp:0,fee:state.settings.feeBarter});break;
+ case 'bar-confirm':{var c=barterCalc();if(!c.ok){toast('red',c.err);break;}
+  closeModal();
+  commit('Бартер: '+c.aA.name+' ↔ '+c.aB.name,function(){
+   c.A.cash-=c.needA;c.B.cash-=c.needB;
+   if(c.dirAB)c.B.cash+=c.supp;
+   if(c.dirBA)c.A.cash+=c.supp;
+   bankReceive(c.feeTotal);
+   c.aA.owner=c.B.id;c.aB.owner=c.A.id;
+   addLog('violet','Бартер: «'+c.aA.name+'» ↔ «'+c.aB.name+'», комиссия '+fmt(c.feeTotal)+' ₽');aiMonoNote(c.B,c.aA.sector);aiMonoNote(c.A,c.aB.sector);},
+   {log:false,sound:'transfer',toast:'Обмен проведён, комиссия Банка '+fmt(c.feeTotal)+' ₽',toastKind:'green'});break;}
+ case 'dep-preset':ui.forms.dep.amount=Number(el.getAttribute('data-v'));save();play('click');render();break;
+ case 'cr-preset':ui.forms.cr.amount=Number(el.getAttribute('data-v'));save();play('click');render();break;
+ case 'dep-create':{fixForms();var f=ui.forms.dep,p=playerById(f.player),amount=num(f.amount),rate=clamp(num(f.rate),0,60);
+  if(amount<=0||amount>p.cash){toast('red','Проверьте сумму вклада');break;}
+  commit('Вклад: '+p.name+' · '+fmt(amount)+' ₽',function(){opDeposit(p,amount,f.term,rate);},
+   {log:false,sound:'buy',toast:'Вклад открыт: '+fmt(amount)+' ₽ под '+rate+'%',toastKind:'green'});break;}
+ case 'dep-close':{var p=playerById(pid),d=null;if(!p)break;
+  p.deposits.forEach(function(x){if(x.id===el.getAttribute('data-did'))d=x;});if(!d)break;
+  openConfirm({title:'Досрочное закрытие вклада',danger:true,okLabel:'Закрыть, вернуть '+fmt(d.principal),
+   text:'Тело вклада '+fmt(d.principal)+' ₽ вернётся игроку. Накопленные проценты '+fmt(d.accrued)+' ₽ сгорают и остаются в Банке.',
+   onOk:function(){commit('Досрочное закрытие вклада: '+p.name,function(){
+    bankPay(d.principal);p.cash+=d.principal;p.deposits=p.deposits.filter(function(x){return x.id!==d.id;});
+    addLog('amber',p.name+': вклад закрыт досрочно, проценты '+fmt(d.accrued)+' ₽ сгорели');},
+    {log:false,sound:'transfer',toast:'Возвращено тело: '+fmt(d.principal)+' ₽',toastKind:'amber'});}});break;}
+ case 'cr-create':{fixForms();var f=ui.forms.cr,p=playerById(f.player),amount=num(f.amount);
+  if(amount<100){toast('red','Минимальная сумма — 100 ₽');break;}
+  var rate;commit('Кредит: '+p.name+' · '+fmt(amount)+' ₽',function(){rate=opCredit(p,amount,f.term);},
+   {log:false,sound:'penalty',toast:'Кредит выдан: '+fmt(amount)+' ₽ под '+rate+'% (зафиксировано)',toastKind:'amber'});break;}
+ case 'loan-repay':{var p=playerById(pid),l=null;if(!p)break;
+  p.loans.forEach(function(x){if(x.id===el.getAttribute('data-lid'))l=x;});if(!l)break;
+  if(p.cash<l.remaining){toast('red','Не хватает наличных для досрочного погашения');break;}
+  openConfirm({title:'Досрочное погашение',okLabel:'Погасить '+fmt(l.remaining),
+   text:(l.type==='fine'?'Рассрочка штрафа':'Кредит')+' будет закрыт: '+fmt(l.remaining)+' ₽ поступит в кассу Банка. Будущие проценты не начисляются.',
+   onOk:function(){commit('Досрочное погашение: '+p.name,function(){
+    p.cash-=l.remaining;bankReceive(l.remaining);p.loans=p.loans.filter(function(x){return x.id!==l.id;});
+    addLog('green',p.name+': досрочно погашен долг '+fmt(l.remaining)+' ₽');},
+    {log:false,sound:'transfer',toast:'Долг закрыт: −'+fmt(l.remaining)+' ₽',toastKind:'green'});}});break;}
+ case 'fine-preset':ui.forms.fine.amount=Number(el.getAttribute('data-v'));save();play('click');render();break;
+ case 'fine-mode':ui.forms.fine.mode=el.getAttribute('data-mode');save();play('click');render();break;
+ case 'fine-apply':{var f=ui.forms.fine,p=playerById(f.player),amt=num(f.amount);
+  if(!p||amt<=0){toast('red','Укажите сумму штрафа');break;}
+  if(f.mode==='now'){
+   commit('Штраф: '+p.name+' · '+fmt(amt)+' ₽',function(){p.cash-=amt;bankReceive(amt);
+    addLog('red',p.name+': штраф '+fmt(amt)+' ₽ оплачен в кассу Банка');},
+    {log:false,sound:'penalty',toast:'Штраф списан: −'+fmt(amt)+' ₽',toastKind:'red'});
+  }else{
+   var rate;commit('Рассрочка штрафа: '+p.name+' · '+fmt(amt)+' ₽',function(){rate=opFinePlan(p,amt,f.term);},
+    {log:false,sound:'penalty',toast:'Рассрочка: '+fmt(amt)+' ₽ под '+rate+'% на '+f.term+' круга',toastKind:'amber'});
+  }
+  break;}
+ case 'tr-preset':M.amount=Number(el.getAttribute('data-v'));play('click');renderModal();break;
+ case 'tr-send':{var c=trCalc();if(!c.ok){toast('red',c.err||'Проверьте сумму перевода');break;}
+  var from=c.from,to=c.to,amt=c.amt,fee=c.fee;closeModal();
+  commit('Перевод: '+from.name+' → '+to.name+' · '+fmt(amt),function(){
+   from.cash-=amt+fee;to.cash+=amt;if(fee>0)bankReceive(fee);
+   addLog('violet',from.name+' → '+to.name+': перевод '+fmt(amt)+' ₽'+(fee?' (комиссия '+fmt(fee)+')':''));},
+   {log:false,sound:'transfer',toast:'Переведено '+fmt(amt)+' ₽ → '+to.name,toastKind:'green'});break;}
+ case 'newgame':ui.setup.count=clamp(state.players.length,2,6);
+  ui.setup.names=PNAMES.map(function(n,i){return state.players[i]?state.players[i].name:n;});
+  ui.setup.bank=state.settings.bankStart;ui.setup.capital=state.settings.startCapital;
+  play('click');openModal('newgame');break;
+ case 'setup-count':ui.setup.count=Number(el.getAttribute('data-v'));save();play('click');renderModal();break;
+ case 'setup-bank-preset':ui.setup.bank=Number(el.getAttribute('data-v'));save();play('click');renderModal();break;
+ case 'setup-start':{var s=ui.setup;closeModal();undoStack=[];
+  buildState(s.count,s.names,Math.max(0,num(s.bank)),Math.max(0,num(s.capital)));
+  ui.tab='summary';ui.filters={sector:'all',owner:'all',q:'',sort:'sector',view:'all',dense:false};ui.journal={kind:'all',q:''};
+  ui.forms.dep={player:'p1',amount:10000,term:6,rate:depRate(6)};
+  ui.forms.cr={player:'p1',amount:10000,term:6};
+  ui.forms.fine={player:'p1',amount:1000,mode:'now',term:3};
+  ui.money={bank:null,m2:null};ui.timer={running:false,acc:0,start:null};
+  aiInitFlags();
+  save();render();play('income');window.scrollTo({top:0,behavior:'smooth'});
+  toast('green','Новая партия началась. Удачи, менеджеры!');break;}
+ case 'export':{try{
+   var blob=new Blob([JSON.stringify({v:6,state:state,undo:undoStack},null,2)],{type:'application/json'});
+   var url=URL.createObjectURL(blob),aEl=document.createElement('a');
+   aEl.href=url;aEl.download='menedzher_bank_save.json';document.body.appendChild(aEl);aEl.click();document.body.removeChild(aEl);
+   setTimeout(function(){URL.revokeObjectURL(url);},1000);play('buy');toast('green','Сохранение экспортировано');
+  }catch(err){toast('red','Не удалось экспортировать');}break;}
+ case 'import':$('#importFile').click();break;
+ case 'confirm-ok':{var fn=M&&M.onOk;closeModal();if(fn)fn();break;}
+ case 'modal-close':closeModal();play('click');break;
+ }
+});
+function setBankCash(target){
+ target=Math.max(0,num(target));
+ var delta=target-state.bank.reserve;
+ if(delta===0){toast('blue','Касса не изменилась');ui.money.bank=null;render();return;}
+ commit(delta>0?'Эмиссия ЦБ +'+fmt(delta):'Изъятие из кассы −'+fmt(-delta),function(){
+  if(delta>0){state.bank.emitted+=delta;state.bank.reserve=target;
+   addLog('amber','Ручная эмиссия ЦБ: +'+fmt(delta)+' ₽ в кассу Банка');}
+  else{
+   var take=-delta,fromEm=Math.min(take,state.bank.emitted);
+   state.bank.emitted-=fromEm;
+   state.settings.bankStart=Math.max(0,state.settings.bankStart-(take-fromEm));
+   state.bank.reserve=target;
+   addLog('amber','Ручное изъятие из кассы: −'+fmt(take)+' ₽');}
+  settleBank();
+ },{log:false,sound:delta>0?'income':'penalty',toast:'Касса Банка: '+fmt(target)+' ₽',toastKind:delta>0?'amber':'blue'});
+}
+function setM2(target){
+ target=Math.max(0,num(target));
+ var cur=m2Total(),delta=target-cur;
+ if(delta===0){toast('blue','Денежная масса не изменилась');ui.money.m2=null;render();return;}
+ var n=state.players.length,each=Math.round(delta/n),neg=false;
+ commit('Денежная масса M2: '+(delta>0?'+':'−')+fmt(Math.abs(delta)),function(){
+  state.players.forEach(function(p,i){
+   var amt=(i===n-1)?delta-each*(n-1):each;
+   if(amt>0)bankPay(amt);else if(amt<0)bankReceive(-amt);
+   p.cash+=amt;if(p.cash<0)neg=true;});
+  settleBank();
+  addLog(delta>0?'green':'red','Ручное изменение M2 на '+(delta>0?'+':'−')+fmt(Math.abs(delta))+' ₽: распределено между '+n+' игроками');
+ },{log:false,sound:delta>0?'income':'penalty',
+    toast:'M2 = '+fmt(target)+' ₽'+(neg?' · у кого-то минус':''),toastKind:neg?'amber':'green'});
+}
+function setSetting(field,value){
+ var s=state.settings,old,label,v;
+ if(field==='cbRate'){v=clamp(num(value),1,30);old=s.cbRate;label='Ставка ЦБ: '+old+'% → '+v+'%';}
+ else if(field==='feeBarter'){v=clamp(num(value),0,20);old=s.feeBarter;label='Комиссия бартера: '+v+'%';}
+ else if(field==='feeTransfer'){v=clamp(num(value),0,10);old=s.feeTransfer;label='Комиссия перевода: '+v+'%';}
+ else if(field==='feeAuction'){v=clamp(num(value),0,10);old=s.feeAuction;label='Комиссия аукциона: '+v+'%';}
+ else if(field==='roundBonus'){v=num(value);old=s.roundBonus;label='Бонус за круг: '+fmt(v)+' ₽';}
+ else if(field==='grant'){v=num(value);old=s.grant;label='Грант банкроту: '+fmt(v)+' ₽';}
+ else if(field==='startCapital'){v=num(value);old=s.startCapital;label='Стартовый капитал: '+fmt(v)+' ₽';}
+ else if(field==='bankStart'){
+  v=num(value);var delta=v-s.bankStart;
+  if(delta===0){render();return;}
+  if(state.bank.reserve+delta<0){toast('red','Нельзя изъять больше текущего резерва ('+fmt(state.bank.reserve)+' ₽)');render();return;}
+  commit(delta>0?'Докапитализация Банка +'+fmt(delta):'Изъятие из резерва −'+fmt(-delta),function(){
+   s.bankStart=v;state.bank.reserve+=delta;
+   addLog(delta>0?'green':'amber',(delta>0?'Докапитализация':'Изъятие')+' Банка: '+fmt(Math.abs(delta))+' ₽');},
+   {log:false,sound:'buy',toast:'Начальный резерв: '+fmt(v)+' ₽ · касса скорректирована',toastKind:'blue'});
+  return;
+ }else return;
+ if(v===old){render();return;}
+ commit(label,function(){s[field]=v;},{sound:'click'});
+}
+function updDep(){var r=depPreview(),el=$('#depPrev');if(el)el.innerHTML=r.html;var b=$('#depBtn');if(b)b.disabled=!r.ok;}
+function updCr(){var r=crPreview(),el=$('#crPrev');if(el)el.innerHTML=r.html;var b=$('#crBtn');if(b)b.disabled=!r.ok;}
+function updFine(){var r=finePreview(),el=$('#finePrev');if(el)el.innerHTML=r.html;var b=$('#fineBtn');if(b)b.disabled=!r.ok;}
+function peFind(id){var f=null;if(M&&M.assets)M.assets.forEach(function(a){if(a.id===id)f=a;});return f;}
+function onInput(e){
+ var el=e.target.closest('[data-input]');if(!el)return;
+ var k=el.getAttribute('data-input'),v=el.value,isChange=(e.type==='change');
+ if(k.indexOf('set-')===0){
+  var field=k.slice(4);
+  if(el.type==='range'){var lab=$('#pv-'+field);if(lab)lab.textContent=v+'%';if(isChange)setSetting(field,v);return;}
+  if(isChange)setSetting(field,v);
+  return;
+ }
+ switch(k){
+ case 'money-bank':ui.money.bank=num(v);break;
+ case 'money-m2':ui.money.m2=num(v);break;
+ case 'pname':{if(!isChange)break;var p=playerById(el.getAttribute('data-pid'));if(!p)break;
+  var nm=v.trim();if(!nm){toast('amber','Имя не может быть пустым');render();break;}
+  if(nm===p.name)break;var old=p.name;
+  commit('Имя игрока: '+old+' → '+nm,function(){p.name=nm;},{sound:'click'});break;}
+ case 'search':ui.filters.q=v;save();var l=$('#assetList');if(l)l.innerHTML=assetCardsHTML();break;
+ case 'jsearch':ui.journal.q=v;save();var jl=$('#journalList');if(jl)jl.innerHTML=journalHTML();break;
+ case 'owner':ui.filters.owner=v;save();var l2=$('#assetList');if(l2)l2.innerHTML=assetCardsHTML();break;
+ case 'sort':ui.filters.sort=v;save();var l3=$('#assetList');if(l3)l3.innerHTML=assetCardsHTML();break;
+ case 'dep-player':ui.forms.dep.player=v;save();updDep();break;
+ case 'dep-amount':ui.forms.dep.amount=num(v);save();updDep();break;
+ case 'dep-term':ui.forms.dep.term=Number(v);ui.forms.dep.rate=depRate(Number(v));save();
+  var ri=$('#depRateInp');if(ri)ri.value=ui.forms.dep.rate;updDep();break;
+ case 'dep-rate':ui.forms.dep.rate=clamp(num(v),0,60);save();updDep();break;
+ case 'cr-player':ui.forms.cr.player=v;save();updCr();break;
+ case 'cr-amount':ui.forms.cr.amount=num(v);save();updCr();break;
+ case 'cr-term':ui.forms.cr.term=Number(v);save();updCr();break;
+ case 'fine-player':ui.forms.fine.player=v;save();updFine();break;
+ case 'fine-amount':ui.forms.fine.amount=num(v);save();updFine();break;
+ case 'fine-term':ui.forms.fine.term=Number(v);save();updFine();break;
+ case 'pe-type':{var a=peFind(el.getAttribute('data-aid'));if(a)a.type=v;break;}
+ case 'pe-name':{var a=peFind(el.getAttribute('data-aid'));if(a)a.name=v;break;}
+ case 'pe-price':{var a=peFind(el.getAttribute('data-aid'));if(a)a.price=num(v);break;}
+ case 'pe-bc':{var a=peFind(el.getAttribute('data-aid'));if(a)a.branchCost=num(v);break;}
+ case 'pe-ec':{var a=peFind(el.getAttribute('data-aid'));if(a)a.enterpriseCost=num(v);break;}
+ case 'pe-rent':{var a=peFind(el.getAttribute('data-aid'));if(a)a.rents[Number(el.getAttribute('data-ri'))]=num(v);break;}
+ case 'buy-buyer':if(M){M.buyer=v;renderModal();}break;
+ case 'rent-payer':if(M){M.payer=v;renderModal();}break;
+ case 'tr-to':if(M){M.to=v;renderModal();}break;
+ case 'tr-amount':if(M){M.amount=num(v);var pv=$('#trPrev');if(pv)pv.innerHTML=trPrevHTML();refreshModalButtons();}break;
+ case 'tr-fee':if(M){M.fee=clamp(num(v),0,10);var pv2=$('#trPrev');if(pv2)pv2.innerHTML=trPrevHTML();refreshModalButtons();}break;
+ case 'auc-bidder':if(M){M.bidder=v;renderModal();}break;
+ case 'auc-asset':if(M){var aa=assetById(v);if(aa){M.aid=v;M.bid=Math.round(aa.price*0.5/50)*50;M.bids=[];renderModal();}}break;
+ case 'auc-custom-val':if(M)M.custom=v;break;
+ case 'auc-fee':if(M){M.fee=clamp(num(v),0,10);renderModal();}break;
+ case 'bar-a':if(M){M.a=v;M.assetA='';if(M.b===v)M.b=state.players.filter(function(p){return p.id!==v;})[0].id;renderModal();}break;
+ case 'bar-b':if(M){M.b=v;M.assetB='';renderModal();}break;
+ case 'bar-aa':if(M){M.assetA=v;var p3=$('#barPrev');if(p3)p3.innerHTML=barPrevHTML(barterCalc());refreshModalButtons();}break;
+ case 'bar-ab':if(M){M.assetB=v;var p4=$('#barPrev');if(p4)p4.innerHTML=barPrevHTML(barterCalc());refreshModalButtons();}break;
+ case 'bar-dir':if(M){M.dir=v;renderModal();}break;
+ case 'bar-supp':if(M){M.supp=num(v);var p5=$('#barPrev');if(p5)p5.innerHTML=barPrevHTML(barterCalc());refreshModalButtons();}break;
+ case 'bar-fee':if(M){M.fee=clamp(num(v),0,20);var p6=$('#barPrev');if(p6)p6.innerHTML=barPrevHTML(barterCalc());refreshModalButtons();}break;
+ case 'setup-name':ui.setup.names[Number(el.getAttribute('data-idx'))]=v;save();break;
+ case 'setup-bank':ui.setup.bank=num(v);save();break;
+ case 'setup-capital':ui.setup.capital=num(v);save();break;
+ }
+}
+document.addEventListener('input',onInput);
+document.addEventListener('change',onInput);
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&M){closeModal();return;}
+ if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.hasAttribute('data-action')){
+  e.preventDefault();e.target.click();}
+});
+$('#importFile').addEventListener('change',function(e){
+ var file=e.target.files&&e.target.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   var d=JSON.parse(String(reader.result)),s=d&&d.state?d.state:d;
+   if(!validState(s)){toast('red','Файл повреждён или несовместим');return;}
+   s=migrate(s);
+   openConfirm({title:'Импорт сохранения',danger:true,okLabel:'Загрузить партию',
+    text:'Текущая партия будет заменена данными из файла: '+s.players.length+' игроков, резерв '+fmt(s.bank.reserve)+' ₽.',
+    onOk:function(){state=s;undoStack=[];aiInitFlags();fixRefs();addLog('info','Партия восстановлена из файла');save();render();play('income');toast('green','Сохранение загружено');}});
+  }catch(err){toast('red','Не удалось прочитать JSON');}
+ };
+ reader.readAsText(file);
+ e.target.value='';
+});
+$('#brandIc').innerHTML=icon('landmark',18);
+$('#cbMinus').innerHTML=icon('minus',15);
+$('#cbPlus').innerHTML=icon('plus',15);
+$('#undoIc').innerHTML=icon('undo',17);
+$('#priceBtn').innerHTML=icon('tag',19);
+$('#histBtn').innerHTML=icon('history',19);
+$('#timerReset').innerHTML=icon('rotate',17);
+var loaded=load();
+if(loaded){
+ state=loaded.state;undoStack=loaded.undo;
+ var lu=loaded.ui||{};
+ ui.sound=lu.sound!==false;
+ ui.tab=TABS.some(function(t){return t.id===lu.tab;})?lu.tab:({pult:'summary',bank:'credit',stats:'forecast'}[lu.tab]||'summary');
+ ui.horizon=[1,3,5].indexOf(lu.horizon)>=0?lu.horizon:3;
+ ui.creditView=lu.creditView==='cr'?'cr':'dep';
+ ui.journalView=['log','undo','rounds'].indexOf(lu.journalView)>=0?lu.journalView:'log';
+ if(lu.filters)ui.filters=Object.assign(ui.filters,lu.filters);
+ if(!ui.filters.sort)ui.filters.sort='sector';
+ if(!ui.filters.view)ui.filters.view='all';
+ if(lu.journal)ui.journal=Object.assign(ui.journal,lu.journal);
+ if(lu.forms&&lu.forms.dep&&lu.forms.cr)ui.forms=Object.assign(ui.forms,lu.forms);
+ if(!ui.forms.fine)ui.forms.fine={player:'p1',amount:1000,mode:'now',term:3};
+ if(lu.timer&&typeof lu.timer.acc==='number')ui.timer=lu.timer;
+ if(lu.setup&&lu.setup.names)ui.setup=Object.assign(ui.setup,lu.setup);
+ ui.setup.count=clamp(ui.setup.count||4,2,6);
+ fixRefs();
+}else{seedDemo();save();}
+aiInitFlags();
+render();
+setInterval(timerTick,400);
+window.addEventListener('beforeunload',save);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save();});
+})();
+</script>
+</body>
+</html>
