@@ -1,0 +1,6 @@
+{
+  "appId": "ru.menedzher.bank",
+  "appName": "Менеджер Банк",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
