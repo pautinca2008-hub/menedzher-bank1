@@ -1608,7 +1608,7 @@ function barterBody(){
  +'<option value="ab"'+(M.dir==='ab'?' selected':'')+'>A доплачивает B</option>'
  +'<option value="ba"'+(M.dir==='ba'?' selected':'')+'>B доплачивает A</option></select></div>'
  +'<div class="field"><label class="lbl">Сумма доплаты, ₽</label><input class="inp num" type="number" min="0" inputmode="numeric" value="'+M.supp+'" data-input="bar-supp"'+(M.dir==='none'?' disabled':'')+'></div></div>'
- +'<div class="field"><label class="lbl">Комиссия Банка, % от суммы сделки</label><input class="inp num" type="number" min="0" max="20" inputmode="numeric" value="'+M.fee+'" data-input="bar-fee"></
+ +'<div class="field"><label class="lbl">Комиссия Банка, % от суммы сделки</label><input class="inp num" type="number" min="0" max="20" inputmode="numeric" value="'+M.fee+'" data-input="bar-fee"></div>'
  +'<div class="preview" id="barPrev">'+barPrevHTML(c)+'</div>';
 }
 function pricesBody(){
